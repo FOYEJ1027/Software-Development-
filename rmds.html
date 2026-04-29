@@ -1,0 +1,3962 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RMDS – Relief Management & Distribution System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+      :root {
+        --primary: #1a5fa8;
+        --primary-light: #2d7dd2;
+        --primary-dark: #0e3d6b;
+        --secondary: #28a066;
+        --secondary-light: #36b87a;
+        --accent: #f0a500;
+        --danger: #e84040;
+        --bg: #f4f7fc;
+        --bg-white: #ffffff;
+        --sidebar-bg: #0e3d6b;
+        --sidebar-text: #a8c4e0;
+        --sidebar-active: #1a5fa8;
+        --text-primary: #1a2b4a;
+        --text-secondary: #5a7085;
+        --text-muted: #94a3b8;
+        --border: #dde6f0;
+        --shadow-sm: 0 1px 4px rgba(10, 40, 80, 0.07);
+        --shadow-md: 0 4px 16px rgba(10, 40, 80, 0.1);
+        --shadow-lg: 0 8px 32px rgba(10, 40, 80, 0.14);
+        --radius: 12px;
+        --radius-sm: 8px;
+        --radius-lg: 18px;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        font-size: 16px;
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--text-primary);
+        line-height: 1.6;
+        overflow-x: hidden;
+      }
+
+      /* ===================== LAYOUT ===================== */
+      .app {
+        display: flex;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 260px;
+        background: var(--sidebar-bg);
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        z-index: 200;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s;
+        overflow-y: auto;
+      }
+      .sidebar-logo {
+        padding: 28px 24px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .sidebar-logo .logo-title {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.25rem;
+        color: #fff;
+        line-height: 1.2;
+      }
+      .sidebar-logo .logo-sub {
+        font-size: 0.72rem;
+        color: var(--sidebar-text);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-top: 2px;
+      }
+      .sidebar-user {
+        padding: 16px 20px;
+        margin: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .sidebar-user .avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--primary-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #fff;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+      }
+      .sidebar-user .user-info .name {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #fff;
+      }
+      .sidebar-user .user-info .role {
+        font-size: 0.72rem;
+        color: var(--sidebar-text);
+      }
+      .sidebar-nav {
+        flex: 1;
+        padding: 8px 12px;
+      }
+      .nav-section {
+        margin-top: 20px;
+      }
+      .nav-label {
+        font-size: 0.65rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(168, 196, 224, 0.45);
+        padding: 0 12px 8px;
+        font-weight: 600;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        color: var(--sidebar-text);
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-bottom: 2px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: left;
+      }
+      .nav-item:hover {
+        background: rgba(255, 255, 255, 0.07);
+        color: #fff;
+      }
+      .nav-item.active {
+        background: var(--primary);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(26, 95, 168, 0.4);
+      }
+      .nav-item .icon {
+        font-size: 1.1rem;
+        width: 22px;
+        text-align: center;
+        flex-shrink: 0;
+      }
+      .sidebar-bottom {
+        padding: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .logout-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        color: var(--sidebar-text);
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 500;
+        background: none;
+        border: none;
+        width: 100%;
+        transition: all 0.2s;
+      }
+      .logout-btn:hover {
+        background: rgba(232, 64, 64, 0.15);
+        color: #e84040;
+      }
+
+      .main {
+        flex: 1;
+        margin-left: 260px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .topbar {
+        background: var(--bg-white);
+        border-bottom: 1px solid var(--border);
+        padding: 0 32px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: var(--shadow-sm);
+      }
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .hamburger {
+        display: none;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 6px;
+        border-radius: 8px;
+        color: var(--text-primary);
+      }
+      .page-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .topbar-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        transition: all 0.2s;
+        position: relative;
+        font-size: 1.1rem;
+      }
+      .topbar-btn:hover {
+        background: var(--bg);
+        color: var(--primary);
+      }
+      .badge {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--danger);
+        border: 2px solid #fff;
+      }
+      .content {
+        flex: 1;
+        padding: 28px 32px;
+        max-width: 1400px;
+        width: 100%;
+      }
+
+      /* ===================== AUTH PAGES ===================== */
+      .auth-wrapper {
+        min-height: 100vh;
+        display: flex;
+        background: var(--primary-dark);
+      }
+      .auth-left {
+        width: 420px;
+        flex-shrink: 0;
+        background: linear-gradient(
+          160deg,
+          #0e3d6b 0%,
+          #1a5fa8 60%,
+          #28a066 100%
+        );
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 48px;
+        position: relative;
+        overflow: hidden;
+      }
+      .auth-left::before {
+        content: "";
+        position: absolute;
+        top: -80px;
+        right: -80px;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+      }
+      .auth-left::after {
+        content: "";
+        position: absolute;
+        bottom: -60px;
+        left: -40px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .auth-brand {
+        position: relative;
+        z-index: 1;
+      }
+      .auth-brand .brand-icon {
+        font-size: 2.5rem;
+        margin-bottom: 16px;
+      }
+      .auth-brand h1 {
+        font-family: "DM Serif Display", serif;
+        font-size: 2rem;
+        color: #fff;
+        line-height: 1.2;
+        margin-bottom: 8px;
+      }
+      .auth-brand p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.95rem;
+        line-height: 1.7;
+      }
+      .auth-stats {
+        margin-top: 48px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        position: relative;
+        z-index: 1;
+      }
+      .auth-stat {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: var(--radius-sm);
+        padding: 16px;
+        backdrop-filter: blur(4px);
+      }
+      .auth-stat .val {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #fff;
+      }
+      .auth-stat .lbl {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.6);
+        margin-top: 2px;
+      }
+      .auth-right {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+        background: #fff;
+      }
+      .auth-form-box {
+        width: 100%;
+        max-width: 460px;
+      }
+      .auth-form-box h2 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 6px;
+      }
+      .auth-form-box .auth-sub {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-bottom: 32px;
+      }
+      .form-group {
+        margin-bottom: 18px;
+      }
+      .form-label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 6px;
+      }
+      .form-control {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-family: inherit;
+        font-size: 0.9rem;
+        color: var(--text-primary);
+        background: #fff;
+        transition: all 0.2s;
+        outline: none;
+      }
+      .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(26, 95, 168, 0.12);
+      }
+      .form-control::placeholder {
+        color: var(--text-muted);
+      }
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .role-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+      }
+      .role-tab {
+        padding: 8px 16px;
+        border: 1.5px solid var(--border);
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        transition: all 0.2s;
+        background: #fff;
+      }
+      .role-tab.active {
+        border-color: var(--primary);
+        background: var(--primary);
+        color: #fff;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 22px;
+        border-radius: var(--radius-sm);
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(26, 95, 168, 0.3);
+      }
+      .btn-primary:hover {
+        background: var(--primary-light);
+        box-shadow: 0 6px 18px rgba(26, 95, 168, 0.4);
+        transform: translateY(-1px);
+      }
+      .btn-secondary {
+        background: var(--secondary);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(40, 160, 102, 0.25);
+      }
+      .btn-secondary:hover {
+        background: var(--secondary-light);
+        transform: translateY(-1px);
+      }
+      .btn-outline {
+        background: #fff;
+        border: 1.5px solid var(--border);
+        color: var(--text-primary);
+      }
+      .btn-outline:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+      .btn-danger {
+        background: var(--danger);
+        color: #fff;
+      }
+      .btn-sm {
+        padding: 7px 14px;
+        font-size: 0.8rem;
+        border-radius: 7px;
+      }
+      .btn-block {
+        width: 100%;
+        display: flex;
+      }
+      .auth-link {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+      }
+      .auth-link a {
+        color: var(--primary);
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      /* ===================== CARDS ===================== */
+      .card {
+        background: var(--bg-white);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border);
+      }
+      .card-header {
+        padding: 18px 22px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .card-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      .card-body {
+        padding: 18px 22px;
+      }
+
+      .stat-cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        margin-bottom: 28px;
+      }
+      .stat-card {
+        background: var(--bg-white);
+        border-radius: var(--radius);
+        padding: 22px;
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border);
+        position: relative;
+        overflow: hidden;
+      }
+      .stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        border-radius: var(--radius) var(--radius) 0 0;
+      }
+      .stat-card.blue::before {
+        background: var(--primary);
+      }
+      .stat-card.green::before {
+        background: var(--secondary);
+      }
+      .stat-card.amber::before {
+        background: var(--accent);
+      }
+      .stat-card.red::before {
+        background: var(--danger);
+      }
+      .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        flex-shrink: 0;
+      }
+      .stat-icon.blue {
+        background: rgba(26, 95, 168, 0.1);
+        color: var(--primary);
+      }
+      .stat-icon.green {
+        background: rgba(40, 160, 102, 0.1);
+        color: var(--secondary);
+      }
+      .stat-icon.amber {
+        background: rgba(240, 165, 0, 0.1);
+        color: var(--accent);
+      }
+      .stat-icon.red {
+        background: rgba(232, 64, 64, 0.1);
+        color: var(--danger);
+      }
+      .stat-info .val {
+        font-size: 1.7rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1;
+      }
+      .stat-info .lbl {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-top: 4px;
+      }
+      .stat-info .change {
+        font-size: 0.75rem;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .change.up {
+        color: var(--secondary);
+      }
+      .change.down {
+        color: var(--danger);
+      }
+
+      /* ===================== TABLES ===================== */
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 10px 16px;
+        background: #f8fafd;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      td {
+        padding: 12px 16px;
+        font-size: 0.875rem;
+        color: var(--text-primary);
+        border-bottom: 1px solid #f0f4f9;
+        vertical-align: middle;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tr:hover td {
+        background: #f8fafd;
+      }
+      .badge-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 600;
+      }
+      .pill-green {
+        background: rgba(40, 160, 102, 0.1);
+        color: var(--secondary);
+      }
+      .pill-blue {
+        background: rgba(26, 95, 168, 0.1);
+        color: var(--primary);
+      }
+      .pill-amber {
+        background: rgba(240, 165, 0, 0.12);
+        color: #b07700;
+      }
+      .pill-red {
+        background: rgba(232, 64, 64, 0.1);
+        color: var(--danger);
+      }
+      .pill-gray {
+        background: #f0f4f9;
+        color: var(--text-secondary);
+      }
+
+      /* ===================== CHARTS GRID ===================== */
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+        margin-bottom: 28px;
+      }
+      .charts-grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 28px;
+      }
+      .chart-wrap {
+        position: relative;
+        height: 260px;
+      }
+
+      /* ===================== INVENTORY ===================== */
+      .inventory-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 20px;
+        margin-bottom: 28px;
+      }
+      .inv-card {
+        background: var(--bg-white);
+        border-radius: var(--radius);
+        padding: 20px;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border);
+      }
+      .inv-card .inv-icon {
+        font-size: 2rem;
+        margin-bottom: 12px;
+      }
+      .inv-card .inv-name {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      .inv-card .inv-qty {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 4px 0;
+      }
+      .inv-card .inv-unit {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+      .inv-card .inv-bar {
+        margin-top: 12px;
+        height: 6px;
+        background: #e8eef4;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .inv-bar-fill {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 0.6s;
+      }
+      .bar-green {
+        background: var(--secondary);
+      }
+      .bar-amber {
+        background: var(--accent);
+      }
+      .bar-red {
+        background: var(--danger);
+      }
+
+      /* ===================== FORM PAGES ===================== */
+      .form-section {
+        background: var(--bg-white);
+        border-radius: var(--radius);
+        padding: 28px;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border);
+        margin-bottom: 20px;
+      }
+      .form-section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .form-grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 18px;
+      }
+      select.form-control {
+        cursor: pointer;
+      }
+      textarea.form-control {
+        resize: vertical;
+        min-height: 90px;
+      }
+
+      /* ===================== ALERT / TOAST ===================== */
+      .alert {
+        padding: 13px 18px;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 16px;
+        font-size: 0.875rem;
+      }
+      .alert-success {
+        background: rgba(40, 160, 102, 0.1);
+        border: 1px solid rgba(40, 160, 102, 0.2);
+        color: #1a6b45;
+      }
+      .alert-warning {
+        background: rgba(240, 165, 0, 0.1);
+        border: 1px solid rgba(240, 165, 0, 0.2);
+        color: #8a5e00;
+      }
+      .alert-info {
+        background: rgba(26, 95, 168, 0.08);
+        border: 1px solid rgba(26, 95, 168, 0.15);
+        color: var(--primary-dark);
+      }
+
+      /* ===================== PROGRESS ===================== */
+      .progress-bar {
+        height: 8px;
+        background: #e8eef4;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 8px;
+      }
+      .progress-fill {
+        height: 100%;
+        border-radius: 4px;
+        background: var(--primary);
+        transition: width 0.8s;
+      }
+
+      /* ===================== PAGE TRANSITIONS ===================== */
+      .page {
+        display: none;
+        animation: fadeIn 0.25s ease;
+      }
+      .page.active {
+        display: block;
+      }
+      .page-flex {
+        display: none;
+        animation: fadeIn 0.25s ease;
+      }
+      .page-flex.active {
+        display: flex;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ===================== MAP / ACTIVITY ===================== */
+      .activity-list {
+        list-style: none;
+      }
+      .activity-item {
+        display: flex;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f0f4f9;
+      }
+      .activity-item:last-child {
+        border-bottom: none;
+      }
+      .activity-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--primary);
+        flex-shrink: 0;
+        margin-top: 6px;
+      }
+      .activity-dot.green {
+        background: var(--secondary);
+      }
+      .activity-dot.amber {
+        background: var(--accent);
+      }
+      .activity-dot.red {
+        background: var(--danger);
+      }
+      .activity-text {
+        font-size: 0.85rem;
+        color: var(--text-primary);
+        line-height: 1.5;
+      }
+      .activity-time {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      /* ===================== MODAL ===================== */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 30, 60, 0.45);
+        z-index: 500;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(2px);
+      }
+      .modal-overlay.open {
+        display: flex;
+      }
+      .modal {
+        background: #fff;
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        width: 90%;
+        max-width: 520px;
+        box-shadow: var(--shadow-lg);
+        animation: fadeIn 0.25s ease;
+      }
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+      .modal-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      .modal-close {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1.3rem;
+        color: var(--text-muted);
+        padding: 4px;
+      }
+
+      .detail-grid {
+        display: grid;
+        gap: 14px;
+      }
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #f0f4f9;
+      }
+      .detail-row:last-child {
+        border-bottom: none;
+      }
+      .detail-label {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+      .detail-value {
+        text-align: right;
+        font-weight: 600;
+      }
+
+      /* ===================== RESPONSIVE ===================== */
+      @media (max-width: 1100px) {
+        .stat-cards {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .charts-grid {
+          grid-template-columns: 1fr;
+        }
+        .charts-grid-3 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 768px) {
+        .sidebar {
+          transform: translateX(-100%);
+        }
+        .sidebar.open {
+          transform: translateX(0);
+        }
+        .main {
+          margin-left: 0;
+        }
+        .hamburger {
+          display: flex;
+        }
+        .content {
+          padding: 20px 16px;
+        }
+        .topbar {
+          padding: 0 16px;
+        }
+        .stat-cards {
+          grid-template-columns: 1fr 1fr;
+        }
+        .form-grid,
+        .form-grid-3,
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+        .charts-grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .auth-left {
+          display: none;
+        }
+        .auth-right {
+          padding: 24px;
+        }
+      }
+      @media (max-width: 480px) {
+        .stat-cards {
+          grid-template-columns: 1fr;
+        }
+        .inventory-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      /* ===================== UTILS ===================== */
+      .flex {
+        display: flex;
+      }
+      .flex-between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .flex-center {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .mt-4 {
+        margin-top: 4px;
+      }
+      .mt-8 {
+        margin-top: 8px;
+      }
+      .mt-12 {
+        margin-top: 12px;
+      }
+      .mt-16 {
+        margin-top: 16px;
+      }
+      .mt-20 {
+        margin-top: 20px;
+      }
+      .mt-24 {
+        margin-top: 24px;
+      }
+      .mb-20 {
+        margin-bottom: 20px;
+      }
+      .mb-28 {
+        margin-bottom: 28px;
+      }
+      .text-muted {
+        color: var(--text-muted);
+      }
+      .text-sm {
+        font-size: 0.82rem;
+      }
+      .fw-600 {
+        font-weight: 600;
+      }
+      .fw-700 {
+        font-weight: 700;
+      }
+      .gap-8 {
+        gap: 8px;
+      }
+      .gap-12 {
+        gap: 12px;
+      }
+      .w-full {
+        width: 100%;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .col-span-2 {
+        grid-column: span 2;
+      }
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 190;
+      }
+      .sidebar-overlay.open {
+        display: block;
+      }
+
+      /* donation card */
+      .donation-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f0f4f9;
+      }
+      .donation-item:last-child {
+        border-bottom: none;
+      }
+      .d-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: #fff;
+        flex-shrink: 0;
+      }
+      .d-info .name {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+      .d-info .type {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+      .d-amount {
+        margin-left: auto;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--secondary);
+      }
+
+      /* quick actions */
+      .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+      .quick-btn {
+        background: var(--bg-white);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 12px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+      .quick-btn:hover {
+        border-color: var(--primary);
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+      }
+      .quick-btn .q-icon {
+        font-size: 1.6rem;
+      }
+      .quick-btn .q-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      /* ===================== REPORTS ===================== */
+      .report-kpi {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .kpi-card {
+        background: var(--bg-white);
+        border-radius: var(--radius);
+        padding: 20px;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border);
+        text-align: center;
+      }
+      .kpi-val {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary);
+      }
+      .kpi-lbl {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-top: 4px;
+      }
+
+      /* profile section */
+      .profile-banner {
+        background: linear-gradient(
+          120deg,
+          var(--primary-dark) 0%,
+          var(--primary) 100%
+        );
+        border-radius: var(--radius);
+        padding: 28px;
+        color: #fff;
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+      }
+      .profile-banner::after {
+        content: "🌍";
+        position: absolute;
+        right: 24px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 5rem;
+        opacity: 0.12;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ============= AUTH PAGES ============= -->
+    <div id="page-login" class="page-flex active" style="min-height: 100vh">
+      <div class="auth-wrapper" style="width: 100%">
+        <div class="auth-left">
+          <div class="auth-brand">
+            <div class="brand-icon">🛡️</div>
+            <h1>Relief Management & Distribution System</h1>
+            <p>
+              Coordinating disaster relief with transparency, speed, and
+              efficiency for communities in need.
+            </p>
+          </div>
+          <div class="auth-stats">
+            <div class="auth-stat">
+              <div class="val">14,280</div>
+              <div class="lbl">Lives Impacted</div>
+            </div>
+            <div class="auth-stat">
+              <div class="val">1,840</div>
+              <div class="lbl">Active Volunteers</div>
+            </div>
+            <div class="auth-stat">
+              <div class="val">৳ 4.2M</div>
+              <div class="lbl">Donations Managed</div>
+            </div>
+            <div class="auth-stat">
+              <div class="val">38</div>
+              <div class="lbl">Districts Covered</div>
+            </div>
+          </div>
+        </div>
+        <div class="auth-right">
+          <div class="auth-form-box">
+            <h2>Welcome Back</h2>
+            <p class="auth-sub">Sign in to your RMDS account to continue</p>
+            <div class="role-tabs">
+              <div
+                class="role-tab active"
+                onclick="setLoginRole('admin', this)"
+              >
+                Admin
+              </div>
+              <div class="role-tab" onclick="setLoginRole('donor', this)">
+                Donor
+              </div>
+              <div class="role-tab" onclick="setLoginRole('volunteer', this)">
+                Volunteer
+              </div>
+              <div class="role-tab" onclick="setLoginRole('beneficiary', this)">
+                Beneficiary
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input
+                class="form-control"
+                type="email"
+                placeholder="you@example.com"
+                id="login-email"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <input
+                class="form-control"
+                type="password"
+                placeholder="••••••••"
+                id="login-password"
+              />
+            </div>
+            <div
+              style="
+                display: flex;
+                justify-content: flex-end;
+                margin-bottom: 20px;
+              "
+            >
+              <a
+                style="
+                  font-size: 0.82rem;
+                  color: var(--primary);
+                  cursor: pointer;
+                  font-weight: 600;
+                "
+                >Forgot password?</a
+              >
+            </div>
+            <button class="btn btn-primary btn-block" onclick="doLogin()">
+              Sign In →
+            </button>
+            <p class="auth-link">
+              Don't have an account?
+              <a onclick="showPage('register')">Register here</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="page-register" class="page-flex" style="min-height: 100vh">
+      <div class="auth-wrapper" style="width: 100%">
+        <div class="auth-left">
+          <div class="auth-brand">
+            <div class="brand-icon">🤝</div>
+            <h1>Join the Relief Network</h1>
+            <p>
+              Register as a donor, volunteer, or beneficiary to be part of
+              Bangladesh's largest disaster relief coordination platform.
+            </p>
+          </div>
+        </div>
+        <div class="auth-right" style="overflow-y: auto">
+          <div class="auth-form-box" style="max-width: 520px">
+            <h2>Create Account</h2>
+            <p class="auth-sub">Choose your role and fill in your details</p>
+            <div class="role-tabs">
+              <div class="role-tab active" onclick="setRegRole('donor', this)">
+                🎁 Donor
+              </div>
+              <div class="role-tab" onclick="setRegRole('volunteer', this)">
+                🙋 Volunteer
+              </div>
+              <div class="role-tab" onclick="setRegRole('beneficiary', this)">
+                🏠 Beneficiary
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">First Name</label
+                ><input class="form-control" placeholder="Rahim" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last Name</label
+                ><input class="form-control" placeholder="Uddin" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label
+              ><input
+                class="form-control"
+                type="email"
+                placeholder="rahim@example.com"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label
+              ><input class="form-control" placeholder="+880 1XXX XXXXXX" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">District</label>
+              <select class="form-control">
+                <option>Select District</option>
+                <option>Dhaka</option>
+                <option>Chittagong</option>
+                <option>Sylhet</option>
+                <option>Rajshahi</option>
+                <option>Khulna</option>
+                <option>Barishal</option>
+                <option>Mymensingh</option>
+                <option>Rangpur</option>
+              </select>
+            </div>
+            <div id="donor-fields">
+              <div class="form-group">
+                <label class="form-label">Organization (Optional)</label
+                ><input class="form-control" placeholder="Company / NGO name" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Preferred Donation Type</label>
+                <select class="form-control">
+                  <option>Cash</option>
+                  <option>Food</option>
+                  <option>Clothing</option>
+                  <option>Medicine</option>
+                  <option>Mixed</option>
+                </select>
+              </div>
+            </div>
+            <div id="volunteer-fields" style="display: none">
+              <div class="form-group">
+                <label class="form-label">Skills / Expertise</label
+                ><input
+                  class="form-control"
+                  placeholder="Medical, Logistics, Search & Rescue..."
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Availability</label>
+                <select class="form-control">
+                  <option>Full-time</option>
+                  <option>Part-time</option>
+                  <option>Weekends only</option>
+                </select>
+              </div>
+            </div>
+            <div id="beneficiary-fields" style="display: none">
+              <div class="form-group">
+                <label class="form-label">Disaster Type Affected By</label>
+                <select class="form-control">
+                  <option>Flood</option>
+                  <option>Cyclone</option>
+                  <option>Fire</option>
+                  <option>Drought</option>
+                  <option>Landslide</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Number of Family Members</label
+                ><input class="form-control" type="number" placeholder="4" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Password</label
+                ><input
+                  class="form-control"
+                  type="password"
+                  placeholder="••••••••"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Confirm Password</label
+                ><input
+                  class="form-control"
+                  type="password"
+                  placeholder="••••••••"
+                />
+              </div>
+            </div>
+            <button class="btn btn-secondary btn-block" onclick="doRegister()">
+              Create Account →
+            </button>
+            <p class="auth-link">
+              Already have an account?
+              <a onclick="showPage('login')">Sign in</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= MAIN APP SHELL ============= -->
+    <div id="page-app" class="page" style="display: none">
+      <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+          <div class="sidebar-logo">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <span style="font-size: 1.5rem">🛡️</span>
+              <div>
+                <div class="logo-title">RMDS</div>
+                <div class="logo-sub">Relief Management System</div>
+              </div>
+            </div>
+          </div>
+          <div class="sidebar-user">
+            <div class="avatar" id="sidebar-avatar">AD</div>
+            <div class="user-info">
+              <div class="name" id="sidebar-name">Admin User</div>
+              <div class="role" id="sidebar-role">System Administrator</div>
+            </div>
+          </div>
+          <nav class="sidebar-nav" id="sidebar-nav"></nav>
+          <div class="sidebar-bottom">
+            <button class="logout-btn" onclick="doLogout()">🚪 Logout</button>
+          </div>
+        </aside>
+        <div
+          class="sidebar-overlay"
+          id="sidebar-overlay"
+          onclick="closeSidebar()"
+        ></div>
+
+        <!-- Main Content -->
+        <main class="main">
+          <header class="topbar">
+            <div class="topbar-left">
+              <button class="hamburger" onclick="toggleSidebar()">☰</button>
+              <div class="page-title" id="topbar-title">Dashboard</div>
+            </div>
+            <div class="topbar-right">
+              <button class="topbar-btn" onclick="showModal('alertsModal')">
+                🔔<span class="badge"></span>
+              </button>
+              <button class="topbar-btn">⚙️</button>
+              <button class="topbar-btn" onclick="doLogout()">
+                <div
+                  style="
+                    width: 32px;
+                    height: 32px;
+                    border-radius: 50%;
+                    background: var(--primary);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: #fff;
+                    font-size: 0.8rem;
+                    font-weight: 700;
+                  "
+                  id="topbar-avatar"
+                >
+                  AD
+                </div>
+              </button>
+            </div>
+          </header>
+
+          <div class="content" id="dashboard-content">
+            <!-- Content injected by JS -->
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ALERTS MODAL -->
+    <div class="modal-overlay" id="alertsModal">
+      <div class="modal" style="max-width: 420px">
+        <div class="modal-header">
+          <div class="modal-title">🔔 Notifications</div>
+          <button class="modal-close" onclick="closeModal('alertsModal')">
+            ✕
+          </button>
+        </div>
+        <ul class="activity-list">
+          <li class="activity-item">
+            <div class="activity-dot red"></div>
+            <div>
+              <div class="activity-text">
+                ⚠️ Critical stock alert: Medicine low (12 units remaining)
+              </div>
+              <div class="activity-time">5 minutes ago</div>
+            </div>
+          </li>
+          <li class="activity-item">
+            <div class="activity-dot green"></div>
+            <div>
+              <div class="activity-text">
+                ✅ New donation received: ৳ 50,000 from Karim Textiles
+              </div>
+              <div class="activity-time">32 minutes ago</div>
+            </div>
+          </li>
+          <li class="activity-item">
+            <div class="activity-dot blue"></div>
+            <div>
+              <div class="activity-text">
+                📋 Relief request #R-1048 approved for Sylhet district
+              </div>
+              <div class="activity-time">2 hours ago</div>
+            </div>
+          </li>
+          <li class="activity-item">
+            <div class="activity-dot amber"></div>
+            <div>
+              <div class="activity-text">
+                🙋 12 new volunteer registrations pending review
+              </div>
+              <div class="activity-time">Today, 9:15 AM</div>
+            </div>
+          </li>
+          <li class="activity-item">
+            <div class="activity-dot green"></div>
+            <div>
+              <div class="activity-text">
+                ✅ Distribution completed: Flood Relief Package – Sunamganj
+              </div>
+              <div class="activity-time">Yesterday</div>
+            </div>
+          </li>
+        </ul>
+        <button class="btn btn-outline w-full mt-16">
+          View All Notifications
+        </button>
+      </div>
+    </div>
+
+    <!-- ADD INVENTORY MODAL -->
+    <div class="modal-overlay" id="addInventoryModal">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-title">➕ Add Inventory Item</div>
+          <button class="modal-close" onclick="closeModal('addInventoryModal')">
+            ✕
+          </button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Item Name</label
+          ><input
+            class="form-control"
+            id="inv-name"
+            placeholder="e.g. Rice (50kg bags)"
+          />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Quantity</label
+            ><input
+              class="form-control"
+              id="inv-qty"
+              type="number"
+              placeholder="500"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Unit</label
+            ><select class="form-control" id="inv-unit">
+              <option>bags</option>
+              <option>units</option>
+              <option>liters</option>
+              <option>boxes</option>
+              <option>pieces</option>
+              <option>kg</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Category</label
+            ><select class="form-control" id="inv-cat">
+              <option>Food</option>
+              <option>Medicine</option>
+              <option>Clothing</option>
+              <option>Shelter</option>
+              <option>Water</option>
+              <option>Equipment</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Location</label
+            ><select class="form-control" id="inv-loc">
+              <option>Dhaka Warehouse</option>
+              <option>Chittagong Hub</option>
+              <option>Sylhet Center</option>
+              <option>Rajshahi Store</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes</label
+          ><textarea
+            class="form-control"
+            placeholder="Any additional details..."
+          ></textarea>
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 4px">
+          <button
+            class="btn btn-outline"
+            onclick="closeModal('addInventoryModal')"
+            style="flex: 1"
+          >
+            Cancel
+          </button>
+          <button
+            class="btn btn-primary"
+            onclick="saveInventoryItem()"
+            style="flex: 2"
+          >
+            Add Item
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="addVolunteerModal">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-title">➕ Add Volunteer</div>
+          <button class="modal-close" onclick="closeModal('addVolunteerModal')">
+            ✕
+          </button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input
+            class="form-control"
+            id="vol-name"
+            placeholder="e.g. John Doe"
+          />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Skills</label>
+            <select class="form-control" id="vol-skills">
+              <option>Medical, First Aid</option>
+              <option>Logistics</option>
+              <option>Search & Rescue</option>
+              <option>Counseling</option>
+              <option>Food Distribution</option>
+              <option>Technical Support</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">District</label>
+            <select class="form-control" id="vol-district">
+              <option>Dhaka</option>
+              <option>Chittagong</option>
+              <option>Sylhet</option>
+              <option>Rajshahi</option>
+              <option>Khulna</option>
+              <option>Barishal</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contact Number</label>
+          <input
+            class="form-control"
+            id="vol-contact"
+            placeholder="e.g. +880 1XX XXX XXXX"
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes</label>
+          <textarea
+            class="form-control"
+            id="vol-notes"
+            placeholder="Any additional information..."
+          ></textarea>
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 4px">
+          <button
+            class="btn btn-outline"
+            onclick="closeModal('addVolunteerModal')"
+            style="flex: 1"
+          >
+            Cancel
+          </button>
+          <button
+            class="btn btn-primary"
+            onclick="saveVolunteer()"
+            style="flex: 2"
+          >
+            Add Volunteer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="registerBeneficiaryModal">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-title">➕ Register Beneficiary</div>
+          <button
+            class="modal-close"
+            onclick="closeModal('registerBeneficiaryModal')"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input
+            class="form-control"
+            id="ben-name"
+            placeholder="e.g. Rahim Mia"
+          />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Disaster Type</label>
+            <select class="form-control" id="ben-disaster">
+              <option>Flood</option>
+              <option>Cyclone</option>
+              <option>Fire</option>
+              <option>Landslide</option>
+              <option>Earthquake</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">District</label>
+            <select class="form-control" id="ben-district">
+              <option>Dhaka</option>
+              <option>Chittagong</option>
+              <option>Sylhet</option>
+              <option>Rajshahi</option>
+              <option>Khulna</option>
+              <option>Barishal</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Family Size</label>
+            <input
+              class="form-control"
+              id="ben-family-size"
+              type="number"
+              placeholder="5"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contact Number</label>
+            <input
+              class="form-control"
+              id="ben-contact"
+              placeholder="e.g. +880 1XX XXX XXXX"
+            />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Address</label>
+          <textarea
+            class="form-control"
+            id="ben-address"
+            placeholder="Full address details..."
+          ></textarea>
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 4px">
+          <button
+            class="btn btn-outline"
+            onclick="closeModal('registerBeneficiaryModal')"
+            style="flex: 1"
+          >
+            Cancel
+          </button>
+          <button
+            class="btn btn-primary"
+            onclick="saveBeneficiary()"
+            style="flex: 2"
+          >
+            Register
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="scheduleDistributionModal">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-title">📅 Schedule Distribution</div>
+          <button
+            class="modal-close"
+            onclick="closeModal('scheduleDistributionModal')"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Area/Location</label>
+          <input
+            class="form-control"
+            id="dist-area"
+            placeholder="e.g. Sunamganj Sadar"
+          />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Relief Type</label>
+            <select class="form-control" id="dist-type">
+              <option>Food Package</option>
+              <option>Medicine Kit</option>
+              <option>Food + Water</option>
+              <option>Water Tablets</option>
+              <option>Winter Blanket</option>
+              <option>Clean Water</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Families to Serve</label>
+            <input
+              class="form-control"
+              id="dist-families"
+              type="number"
+              placeholder="200"
+            />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Volunteer Lead</label>
+            <select class="form-control" id="dist-volunteer">
+              <option>Sabbir Rahman</option>
+              <option>Farhana Begum</option>
+              <option>Md. Tanvir Hasan</option>
+              <option>Jamal Uddin</option>
+              <option>Tahmina Akter</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Scheduled Date</label>
+            <input class="form-control" id="dist-date" type="date" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes</label>
+          <textarea
+            class="form-control"
+            id="dist-notes"
+            placeholder="Additional details..."
+          ></textarea>
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 4px">
+          <button
+            class="btn btn-outline"
+            onclick="closeModal('scheduleDistributionModal')"
+            style="flex: 1"
+          >
+            Cancel
+          </button>
+          <button
+            class="btn btn-primary"
+            onclick="saveDistribution()"
+            style="flex: 2"
+          >
+            Schedule
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="detailModal">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-title" id="detailModalTitle">Details</div>
+          <button class="modal-close" onclick="closeModal('detailModal')">
+            ✕
+          </button>
+        </div>
+        <div id="detailModalBody"></div>
+      </div>
+    </div>
+
+    <script>
+      // =============================================
+      // STATE & DATA
+      // =============================================
+      let currentRole = "admin";
+      let currentPage = "dashboard";
+      let loginRole = "admin";
+
+      const ROLES = {
+        admin: {
+          name: "Admin User",
+          initials: "AD",
+          role: "System Administrator",
+          color: "#1A5FA8",
+        },
+        donor: {
+          name: "Karim Ahmed",
+          initials: "KA",
+          role: "Verified Donor",
+          color: "#28A066",
+        },
+        volunteer: {
+          name: "Nusrat Jahan",
+          initials: "NJ",
+          role: "Active Volunteer",
+          color: "#F0A500",
+        },
+        beneficiary: {
+          name: "Rahim Mia",
+          initials: "RM",
+          role: "Beneficiary",
+          color: "#E84040",
+        },
+      };
+
+      const NAV_CONFIGS = {
+        admin: [
+          {
+            section: "Main",
+            items: [
+              { id: "dashboard", icon: "📊", label: "Dashboard" },
+              { id: "reports", icon: "📈", label: "Reports & Analytics" },
+            ],
+          },
+          {
+            section: "Management",
+            items: [
+              { id: "inventory", icon: "📦", label: "Inventory" },
+              { id: "donations", icon: "💰", label: "Donations" },
+              { id: "volunteers", icon: "🙋", label: "Volunteers" },
+              { id: "beneficiaries", icon: "👥", label: "Beneficiaries" },
+              { id: "distribution", icon: "🚚", label: "Distribution" },
+            ],
+          },
+          {
+            section: "System",
+            items: [{ id: "settings", icon: "⚙️", label: "Settings" }],
+          },
+        ],
+        donor: [
+          {
+            section: "Main",
+            items: [
+              { id: "dashboard", icon: "📊", label: "Dashboard" },
+              { id: "donate", icon: "💰", label: "Make a Donation" },
+              { id: "mydonations", icon: "📋", label: "My Donations" },
+            ],
+          },
+        ],
+        volunteer: [
+          {
+            section: "Main",
+            items: [
+              { id: "dashboard", icon: "📊", label: "Dashboard" },
+              { id: "assignments", icon: "📋", label: "My Assignments" },
+              { id: "relief-request", icon: "📝", label: "Relief Requests" },
+            ],
+          },
+        ],
+        beneficiary: [
+          {
+            section: "Main",
+            items: [
+              { id: "dashboard", icon: "📊", label: "Dashboard" },
+              { id: "relief-request", icon: "📝", label: "Submit Request" },
+              { id: "myrequest", icon: "📋", label: "My Requests" },
+            ],
+          },
+        ],
+      };
+
+      let inventoryData = [
+        {
+          id: 1,
+          name: "Rice",
+          qty: 2400,
+          maxQty: 3000,
+          unit: "bags",
+          cat: "Food",
+          icon: "🍚",
+          loc: "Dhaka Warehouse",
+          status: "good",
+        },
+        {
+          id: 2,
+          name: "Drinking Water",
+          qty: 580,
+          maxQty: 2000,
+          unit: "liters",
+          cat: "Water",
+          icon: "💧",
+          loc: "Chittagong Hub",
+          status: "low",
+        },
+        {
+          id: 3,
+          name: "Medicine Kit",
+          qty: 85,
+          maxQty: 500,
+          unit: "boxes",
+          cat: "Medicine",
+          icon: "💊",
+          loc: "Dhaka Warehouse",
+          status: "critical",
+        },
+        {
+          id: 4,
+          name: "Winter Blanket",
+          qty: 1200,
+          maxQty: 1500,
+          unit: "pieces",
+          cat: "Clothing",
+          icon: "🛏️",
+          loc: "Sylhet Center",
+          status: "good",
+        },
+        {
+          id: 5,
+          name: "Tent",
+          qty: 340,
+          maxQty: 600,
+          unit: "units",
+          cat: "Shelter",
+          icon: "⛺",
+          loc: "Chittagong Hub",
+          status: "good",
+        },
+        {
+          id: 6,
+          name: "Sanitation Kit",
+          qty: 160,
+          maxQty: 800,
+          unit: "kits",
+          cat: "Equipment",
+          icon: "🧴",
+          loc: "Rajshahi Store",
+          status: "low",
+        },
+      ];
+
+      let donationTable = [
+        {
+          id: "D-2041",
+          donor: "Karim Textiles Ltd.",
+          type: "Cash",
+          amount: "৳ 50,000",
+          date: "Apr 27, 2026",
+          status: "Verified",
+        },
+        {
+          id: "D-2040",
+          donor: "Anonymous",
+          type: "Food",
+          amount: "500 bags rice",
+          date: "Apr 26, 2026",
+          status: "Received",
+        },
+        {
+          id: "D-2039",
+          donor: "Janata Bank Foundation",
+          type: "Cash",
+          amount: "৳ 1,20,000",
+          date: "Apr 25, 2026",
+          status: "Verified",
+        },
+        {
+          id: "D-2038",
+          donor: "Nusrat Charity",
+          type: "Clothing",
+          amount: "800 pieces",
+          date: "Apr 24, 2026",
+          status: "Pending",
+        },
+        {
+          id: "D-2037",
+          donor: "Al-Arafah Trust",
+          type: "Medicine",
+          amount: "200 kits",
+          date: "Apr 23, 2026",
+          status: "Verified",
+        },
+      ];
+
+      let volunteerTable = [
+        {
+          name: "Md. Tanvir Hasan",
+          skills: "Medical, First Aid",
+          district: "Dhaka",
+          status: "Active",
+          hours: 42,
+        },
+        {
+          name: "Farhana Begum",
+          skills: "Logistics",
+          district: "Chittagong",
+          status: "Active",
+          hours: 38,
+        },
+        {
+          name: "Sabbir Rahman",
+          skills: "Search & Rescue",
+          district: "Sylhet",
+          status: "On Mission",
+          hours: 60,
+        },
+        {
+          name: "Tahmina Akter",
+          skills: "Counseling",
+          district: "Khulna",
+          status: "Inactive",
+          hours: 15,
+        },
+        {
+          name: "Jamal Uddin",
+          skills: "Food Distribution",
+          district: "Rajshahi",
+          status: "Active",
+          hours: 29,
+        },
+      ];
+
+      let beneficiaryTable = [
+        {
+          name: "Rahim Mia",
+          disaster: "Flood",
+          familySize: 5,
+          district: "Sylhet",
+          requests: 3,
+          lastRelief: "Apr 26",
+          status: "Verified",
+        },
+        {
+          name: "Fatema Begum",
+          disaster: "Cyclone",
+          familySize: 7,
+          district: "Chittagong",
+          requests: 2,
+          lastRelief: "Apr 20",
+          status: "Verified",
+        },
+        {
+          name: "Karim Hossain",
+          disaster: "Flood",
+          familySize: 4,
+          district: "Dhaka",
+          requests: 1,
+          lastRelief: "Apr 15",
+          status: "Verified",
+        },
+        {
+          name: "Sumon Ahmed",
+          disaster: "Fire",
+          familySize: 3,
+          district: "Dhaka",
+          requests: 1,
+          lastRelief: "Mar 30",
+          status: "Pending",
+        },
+      ];
+
+      let distributionTable = [
+        {
+          id: "DT-0284",
+          area: "Sunamganj Sadar",
+          type: "Food Package",
+          families: 200,
+          volunteer: "Sabbir Rahman",
+          date: "Apr 26",
+          status: "Completed",
+        },
+        {
+          id: "DT-0283",
+          area: "Cox's Bazar Camp 3",
+          type: "Medicine Kit",
+          families: 85,
+          volunteer: "Farhana Begum",
+          date: "Apr 25",
+          status: "Completed",
+        },
+        {
+          id: "DT-0282",
+          area: "Sirajganj Flood Zone",
+          type: "Food + Water",
+          families: 150,
+          volunteer: "Md. Tanvir",
+          date: "Apr 30",
+          status: "In Progress",
+        },
+        {
+          id: "DT-0281",
+          area: "Gabura Union, Khulna",
+          type: "Water Tablets",
+          families: 60,
+          volunteer: "Jamal Uddin",
+          date: "May 2",
+          status: "Scheduled",
+        },
+      ];
+
+      let requestTable = [
+        {
+          id: "R-1048",
+          name: "Sunamganj Flood Victims",
+          type: "Food + Shelter",
+          families: 120,
+          district: "Sylhet",
+          status: "Approved",
+          date: "Apr 26, 2026",
+        },
+        {
+          id: "R-1047",
+          name: "Cox's Bazar Camp",
+          type: "Medicine",
+          families: 85,
+          district: "Chittagong",
+          status: "Pending",
+          date: "Apr 25, 2026",
+        },
+        {
+          id: "R-1046",
+          name: "Sirajganj Flood Area",
+          type: "Food",
+          families: 200,
+          district: "Rajshahi",
+          status: "Fulfilled",
+          date: "Apr 24, 2026",
+        },
+        {
+          id: "R-1045",
+          name: "Gabura Union",
+          type: "Clean Water",
+          families: 60,
+          district: "Khulna",
+          status: "Processing",
+          date: "Apr 23, 2026",
+        },
+      ];
+
+      // =============================================
+      // AUTH
+      // =============================================
+      function setLoginRole(role, el) {
+        loginRole = role;
+        document
+          .querySelectorAll("#page-login .role-tab")
+          .forEach((t) => t.classList.remove("active"));
+        el.classList.add("active");
+      }
+      function setRegRole(role, el) {
+        document
+          .querySelectorAll("#page-register .role-tab")
+          .forEach((t) => t.classList.remove("active"));
+        el.classList.add("active");
+        document.getElementById("donor-fields").style.display =
+          role === "donor" ? "block" : "none";
+        document.getElementById("volunteer-fields").style.display =
+          role === "volunteer" ? "block" : "none";
+        document.getElementById("beneficiary-fields").style.display =
+          role === "beneficiary" ? "block" : "none";
+      }
+      function doLogin() {
+        currentRole = loginRole;
+        showApp();
+      }
+      function doRegister() {
+        showPage("login");
+        setTimeout(
+          () => alert("✅ Registration successful! Please sign in."),
+          300,
+        );
+      }
+      function doLogout() {
+        document.querySelectorAll(".page,.page-flex").forEach((p) => {
+          p.classList.remove("active");
+          p.style.display = "";
+        });
+        const lp = document.getElementById("page-login");
+        lp.classList.add("active");
+        lp.style.display = "flex";
+        document.getElementById("page-app").style.display = "none";
+      }
+      function showPage(id) {
+        document.querySelectorAll(".page,.page-flex").forEach((p) => {
+          p.classList.remove("active");
+          p.style.display = "";
+        });
+        const t = document.getElementById("page-" + id);
+        if (t) {
+          t.classList.add("active");
+          if (t.classList.contains("page-flex")) t.style.display = "flex";
+        }
+      }
+      function showApp() {
+        document.querySelectorAll(".page,.page-flex").forEach((p) => {
+          p.classList.remove("active");
+          p.style.display = "";
+        });
+        const app = document.getElementById("page-app");
+        app.style.display = "block";
+        app.classList.add("active");
+        initApp();
+      }
+
+      // =============================================
+      // APP INIT
+      // =============================================
+      function initApp() {
+        const u = ROLES[currentRole];
+        document.getElementById("sidebar-avatar").textContent = u.initials;
+        document.getElementById("sidebar-avatar").style.background = u.color;
+        document.getElementById("sidebar-name").textContent = u.name;
+        document.getElementById("sidebar-role").textContent = u.role;
+        document.getElementById("topbar-avatar").textContent = u.initials;
+        buildNav();
+        navigateTo("dashboard");
+      }
+
+      function buildNav() {
+        const nav = document.getElementById("sidebar-nav");
+        nav.innerHTML = "";
+        const config = NAV_CONFIGS[currentRole] || NAV_CONFIGS.admin;
+        config.forEach((section) => {
+          const sec = document.createElement("div");
+          sec.className = "nav-section";
+          sec.innerHTML = `<div class="nav-label">${section.section}</div>`;
+          section.items.forEach((item) => {
+            const btn = document.createElement("button");
+            btn.className = "nav-item";
+            btn.id = "nav-" + item.id;
+            btn.innerHTML = `<span class="icon">${item.icon}</span>${item.label}`;
+            btn.onclick = () => navigateTo(item.id);
+            sec.appendChild(btn);
+          });
+          nav.appendChild(sec);
+        });
+      }
+
+      function navigateTo(page) {
+        currentPage = page;
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((n) => n.classList.remove("active"));
+        const activeNav = document.getElementById("nav-" + page);
+        if (activeNav) activeNav.classList.add("active");
+        const titles = {
+          dashboard: "Dashboard",
+          reports: "Reports & Analytics",
+          inventory: "Inventory Management",
+          donations: "Donations",
+          volunteers: "Volunteers",
+          beneficiaries: "Beneficiaries",
+          distribution: "Distribution",
+          settings: "Settings",
+          donate: "Make a Donation",
+          mydonations: "My Donations",
+          assignments: "My Assignments",
+          "relief-request": "Relief Request Form",
+          myrequest: "My Requests",
+        };
+        document.getElementById("topbar-title").textContent =
+          titles[page] || page;
+        const content = document.getElementById("dashboard-content");
+        content.innerHTML = "";
+        const renderer = {
+          dashboard: renderDashboard,
+          reports: renderReports,
+          inventory: renderInventory,
+          donations: renderDonations,
+          volunteers: renderVolunteers,
+          beneficiaries: renderBeneficiaries,
+          distribution: renderDistribution,
+          settings: renderSettings,
+          donate: renderDonateForm,
+          mydonations: renderMyDonations,
+          assignments: renderAssignments,
+          "relief-request": renderReliefRequest,
+          myrequest: renderMyRequests,
+        }[page];
+        if (renderer) renderer();
+        closeSidebar();
+        setTimeout(() => {
+          initCharts();
+        }, 100);
+      }
+
+      // =============================================
+      // SIDEBAR
+      // =============================================
+      function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("open");
+        document.getElementById("sidebar-overlay").classList.toggle("open");
+      }
+      function closeSidebar() {
+        document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("sidebar-overlay").classList.remove("open");
+      }
+      function showModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      // =============================================
+      // DASHBOARD RENDERERS
+      // =============================================
+      function renderDashboard() {
+        if (currentRole === "donor") {
+          renderDonorDashboard();
+          return;
+        }
+        if (currentRole === "volunteer") {
+          renderVolunteerDashboard();
+          return;
+        }
+        if (currentRole === "beneficiary") {
+          renderBeneficiaryDashboard();
+          return;
+        }
+        renderAdminDashboard();
+      }
+
+      function renderAdminDashboard() {
+        document.getElementById("dashboard-content").innerHTML = `
+          <div class="stat-cards">
+            <div class="stat-card blue">
+              <div class="stat-icon blue">💰</div>
+              <div class="stat-info"><div class="val">৳4.2M</div><div class="lbl">Total Donations</div><div class="change up">↑ 18% this month</div></div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-icon green">🙋</div>
+              <div class="stat-info"><div class="val">1,840</div><div class="lbl">Active Volunteers</div><div class="change up">↑ 64 new this week</div></div>
+            </div>
+            <div class="stat-card amber">
+              <div class="stat-icon amber">📦</div>
+              <div class="stat-info"><div class="val">6,480</div><div class="lbl">Available Stock</div><div class="change down">↓ 3% (medicine critical)</div></div>
+            </div>
+            <div class="stat-card red">
+              <div class="stat-icon red">🚚</div>
+              <div class="stat-info"><div class="val">14,280</div><div class="lbl">People Helped</div><div class="change up">↑ 920 this week</div></div>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+            <div class="quick-btn" onclick="navigateTo('donate')"><div class="q-icon">💰</div><div class="q-label">Record Donation</div></div>
+            <div class="quick-btn" onclick="showModal('addInventoryModal')"><div class="q-icon">📦</div><div class="q-label">Add Stock</div></div>
+            <div class="quick-btn" onclick="navigateTo('relief-request')"><div class="q-icon">📝</div><div class="q-label">New Request</div></div>
+            <div class="quick-btn" onclick="navigateTo('reports')"><div class="q-icon">📈</div><div class="q-label">View Reports</div></div>
+          </div>
+
+          <div class="charts-grid mb-28">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📈 Donation Trends (2026)</div>
+                <select class="form-control" style="width:120px;padding:6px 10px;font-size:.8rem">
+                  <option>Monthly</option><option>Weekly</option>
+                </select>
+              </div>
+              <div class="card-body"><div class="chart-wrap"><canvas id="donationChart"></canvas></div></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">📦 Stock by Category</div></div>
+              <div class="card-body"><div class="chart-wrap"><canvas id="stockChart"></canvas></div></div>
+            </div>
+          </div>
+
+          <div class="grid-2 mb-28">
+            <div class="card">
+              <div class="card-header"><div class="card-title">💰 Recent Donations</div><button class="btn btn-sm btn-outline" onclick="navigateTo('donations')">View All</button></div>
+              <div class="card-body">
+                ${donationTable
+                  .slice(0, 4)
+                  .map(
+                    (d, i) => `
+                  <div class="donation-item">
+                    <div class="d-avatar" style="background:${["#1A5FA8", "#28A066", "#F0A500", "#E84040", "#7C3AED"][i % 5]}">${d.donor[0]}</div>
+                    <div class="d-info"><div class="name">${d.donor}</div><div class="type">${d.type} • ${d.date}</div></div>
+                    <div class="d-amount">${d.amount}</div>
+                  </div>
+                `,
+                  )
+                  .join("")}
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">⚡ Recent Activity</div></div>
+              <div class="card-body">
+                <ul class="activity-list">
+                  <li class="activity-item"><div class="activity-dot green"></div><div><div class="activity-text">Flood relief distributed to 200 families in Sunamganj</div><div class="activity-time">2 hours ago</div></div></li>
+                  <li class="activity-item"><div class="activity-dot blue"></div><div><div class="activity-text">12 volunteers deployed to Sylhet emergency zone</div><div class="activity-time">5 hours ago</div></div></li>
+                  <li class="activity-item"><div class="activity-dot amber"></div><div><div class="activity-text">Medicine stock in Dhaka Warehouse below threshold</div><div class="activity-time">Yesterday</div></div></li>
+                  <li class="activity-item"><div class="activity-dot green"></div><div><div class="activity-text">৳ 1,20,000 donation received from Janata Bank Foundation</div><div class="activity-time">Yesterday</div></div></li>
+                  <li class="activity-item"><div class="activity-dot red"></div><div><div class="activity-text">Relief request #R-1047 marked urgent – Cox's Bazar</div><div class="activity-time">2 days ago</div></div></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-28">
+            <div class="card-header"><div class="card-title">📋 Pending Relief Requests</div><button class="btn btn-sm btn-primary" onclick="navigateTo('relief-request')">+ New Request</button></div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Request ID</th><th>Area</th><th>Type</th><th>Families</th><th>District</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody>
+                    ${requestTable
+                      .map(
+                        (r) => `
+                      <tr>
+                        <td><strong>${r.id}</strong></td>
+                        <td>${r.name}</td>
+                        <td>${r.type}</td>
+                        <td>${r.families}</td>
+                        <td>${r.district}</td>
+                        <td>${r.date}</td>
+                        <td><span class="badge-pill ${r.status === "Approved" ? "pill-green" : r.status === "Pending" ? "pill-amber" : r.status === "Fulfilled" ? "pill-blue" : "pill-gray"}">${r.status}</span></td>
+                        <td><button class="btn btn-sm btn-outline" onclick="reviewRequest('${r.id}')">Review</button></td>
+                      </tr>
+                    `,
+                      )
+                      .join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderDonorDashboard() {
+        document.getElementById("dashboard-content").innerHTML = `
+          <div class="profile-banner">
+            <div style="font-size:1rem;opacity:.7;margin-bottom:4px">Welcome back,</div>
+            <div style="font-size:1.6rem;font-weight:700">Karim Ahmed</div>
+            <div style="margin-top:12px;font-size:.9rem;opacity:.8">Verified Donor · Member since January 2024</div>
+            <div style="margin-top:16px;display:flex;gap:24px;flex-wrap:wrap">
+              <div><div style="font-size:1.4rem;font-weight:700">৳ 2,85,000</div><div style="font-size:.75rem;opacity:.7">Total Donated</div></div>
+              <div><div style="font-size:1.4rem;font-weight:700">18</div><div style="font-size:.75rem;opacity:.7">Donations Made</div></div>
+              <div><div style="font-size:1.4rem;font-weight:700">4,200+</div><div style="font-size:.75rem;opacity:.7">People Impacted</div></div>
+            </div>
+          </div>
+          <div class="stat-cards">
+            <div class="stat-card blue"><div class="stat-icon blue">💰</div><div class="stat-info"><div class="val">৳2.85L</div><div class="lbl">Total Donated</div><div class="change up">↑ Your rank: #12</div></div></div>
+            <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-info"><div class="val">16</div><div class="lbl">Verified Donations</div><div class="change up">↑ All confirmed</div></div></div>
+            <div class="stat-card amber"><div class="stat-icon amber">🏅</div><div class="stat-info"><div class="val">Gold</div><div class="lbl">Donor Tier</div><div class="change up">↑ Next: Platinum at ৳5L</div></div></div>
+            <div class="stat-card red"><div class="stat-icon red">❤️</div><div class="stat-info"><div class="val">4,200</div><div class="lbl">Lives Impacted</div><div class="change up">↑ Thank you!</div></div></div>
+          </div>
+          <div class="grid-2 mb-28">
+            <div class="card">
+              <div class="card-header"><div class="card-title">💰 My Donation History</div><button class="btn btn-sm btn-primary" onclick="navigateTo('donate')">+ Donate</button></div>
+              <div class="card-body">
+                ${donationTable.map((d, i) => `<div class="donation-item"><div class="d-avatar" style="background:${["#1A5FA8", "#28A066", "#F0A500", "#E84040", "#7C3AED"][i % 5]}">${d.type[0]}</div><div class="d-info"><div class="name">${d.type} Donation</div><div class="type">${d.id} · ${d.date}</div></div><div><div class="d-amount">${d.amount}</div><span class="badge-pill ${d.status === "Verified" ? "pill-green" : "pill-amber"}">${d.status}</span></div></div>`).join("")}
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">📊 My Donation Breakdown</div></div>
+              <div class="card-body"><div class="chart-wrap"><canvas id="donorPieChart"></canvas></div></div>
+            </div>
+          </div>
+          <div class="alert alert-success">🌟 Your donations have helped distribute food to 1,200 flood-affected families this month. Thank you for your generosity!</div>
+        `;
+      }
+
+      function renderVolunteerDashboard() {
+        document.getElementById("dashboard-content").innerHTML = `
+          <div class="profile-banner">
+            <div style="font-size:1rem;opacity:.7;margin-bottom:4px">Volunteer Dashboard</div>
+            <div style="font-size:1.6rem;font-weight:700">Nusrat Jahan</div>
+            <div style="margin-top:12px;font-size:.9rem;opacity:.8">Active Volunteer · Medical & Logistics · Dhaka</div>
+            <div style="margin-top:16px;display:flex;gap:24px;flex-wrap:wrap">
+              <div><div style="font-size:1.4rem;font-weight:700">42</div><div style="font-size:.75rem;opacity:.7">Hours Served</div></div>
+              <div><div style="font-size:1.4rem;font-weight:700">7</div><div style="font-size:.75rem;opacity:.7">Missions</div></div>
+              <div><div style="font-size:1.4rem;font-weight:700">⭐ 4.9</div><div style="font-size:.75rem;opacity:.7">Rating</div></div>
+            </div>
+          </div>
+          <div class="stat-cards">
+            <div class="stat-card blue"><div class="stat-icon blue">📋</div><div class="stat-info"><div class="val">7</div><div class="lbl">Missions Completed</div></div></div>
+            <div class="stat-card green"><div class="stat-icon green">⏱️</div><div class="stat-info"><div class="val">42h</div><div class="lbl">Hours Served</div></div></div>
+            <div class="stat-card amber"><div class="stat-icon amber">📍</div><div class="stat-info"><div class="val">3</div><div class="lbl">Active Assignments</div></div></div>
+            <div class="stat-card red"><div class="stat-icon red">⭐</div><div class="stat-info"><div class="val">4.9/5</div><div class="lbl">Performance Score</div></div></div>
+          </div>
+          <div class="grid-2 mb-28">
+            <div class="card">
+              <div class="card-header"><div class="card-title">📋 Current Assignments</div></div>
+              <div class="card-body">
+                <div style="padding:14px;background:#F8FAFD;border-radius:var(--radius-sm);margin-bottom:12px;border-left:4px solid var(--primary)">
+                  <div style="font-weight:700;font-size:.9rem">🚚 Food Distribution – Sunamganj</div>
+                  <div style="font-size:.8rem;color:var(--text-secondary);margin-top:4px">Apr 29–30, 2026 · 08:00–17:00</div>
+                  <div style="margin-top:8px"><span class="badge-pill pill-green">Active</span></div>
+                </div>
+                <div style="padding:14px;background:#F8FAFD;border-radius:var(--radius-sm);margin-bottom:12px;border-left:4px solid var(--accent)">
+                  <div style="font-weight:700;font-size:.9rem">🏥 Medical Camp – Cox's Bazar</div>
+                  <div style="font-size:.8rem;color:var(--text-secondary);margin-top:4px">May 3–5, 2026</div>
+                  <div style="margin-top:8px"><span class="badge-pill pill-amber">Upcoming</span></div>
+                </div>
+                <div style="padding:14px;background:#F8FAFD;border-radius:var(--radius-sm);border-left:4px solid var(--secondary)">
+                  <div style="font-weight:700;font-size:.9rem">📦 Warehouse Sorting – Dhaka</div>
+                  <div style="font-size:.8rem;color:var(--text-secondary);margin-top:4px">May 7, 2026 · 09:00–13:00</div>
+                  <div style="margin-top:8px"><span class="badge-pill pill-blue">Scheduled</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">📊 Activity This Month</div></div>
+              <div class="card-body"><div class="chart-wrap"><canvas id="volunteerChart"></canvas></div></div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBeneficiaryDashboard() {
+        document.getElementById("dashboard-content").innerHTML = `
+          <div class="profile-banner">
+            <div style="font-size:1rem;opacity:.7;margin-bottom:4px">Beneficiary Portal</div>
+            <div style="font-size:1.6rem;font-weight:700">Rahim Mia</div>
+            <div style="margin-top:12px;font-size:.9rem;opacity:.8">Registered Beneficiary · Sunamganj, Sylhet · Family of 5</div>
+          </div>
+          <div class="alert alert-info">📋 Your relief request <strong>#R-1048</strong> has been approved. Distribution scheduled for <strong>April 30, 2026</strong>.</div>
+          <div class="stat-cards">
+            <div class="stat-card blue"><div class="stat-icon blue">📝</div><div class="stat-info"><div class="val">3</div><div class="lbl">Requests Submitted</div></div></div>
+            <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-info"><div class="val">2</div><div class="lbl">Approved</div></div></div>
+            <div class="stat-card amber"><div class="stat-icon amber">📦</div><div class="stat-info"><div class="val">1</div><div class="lbl">Active Request</div></div></div>
+            <div class="stat-card red"><div class="stat-icon red">📅</div><div class="stat-info"><div class="val">Apr 30</div><div class="lbl">Next Distribution</div></div></div>
+          </div>
+          <div class="grid-2 mb-28">
+            <div class="card">
+              <div class="card-header"><div class="card-title">📋 My Relief Requests</div><button class="btn btn-sm btn-primary" onclick="navigateTo('relief-request')">+ New Request</button></div>
+              <div class="card-body">
+                ${requestTable
+                  .slice(0, 3)
+                  .map(
+                    (r) =>
+                      `<div class="donation-item"><div class="d-avatar" style="background:${r.status === "Approved" ? "#28A066" : r.status === "Pending" ? "#F0A500" : "#1A5FA8"}">${r.id.slice(-1)}</div><div class="d-info"><div class="name">${r.type}</div><div class="type">${r.id} · ${r.date}</div></div><span class="badge-pill ${r.status === "Approved" ? "pill-green" : r.status === "Pending" ? "pill-amber" : "pill-blue"}">${r.status}</span></div>`,
+                  )
+                  .join("")}
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">📦 What You'll Receive</div></div>
+              <div class="card-body">
+                <div style="font-size:.85rem;color:var(--text-secondary);margin-bottom:16px">Approved package for your family (5 members):</div>
+                ${[
+                  { icon: "🍚", item: "Rice", qty: "25 kg" },
+                  {
+                    icon: "💧",
+                    item: "Water Purification Tablets",
+                    qty: "2 packs",
+                  },
+                  { icon: "💊", item: "First Aid Kit", qty: "1 box" },
+                  { icon: "🛏️", item: "Emergency Blanket", qty: "5 pieces" },
+                ]
+                  .map(
+                    (i) =>
+                      `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F0F4F9"><span style="font-size:1.2rem">${i.icon}</span><span style="font-size:.875rem;flex:1">${i.item}</span><strong style="font-size:.875rem">${i.qty}</strong></div>`,
+                  )
+                  .join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // =============================================
+      // OTHER PAGES
+      // =============================================
+      function renderInventory() {
+        document.getElementById("dashboard-content").innerHTML = `
+          <div class="flex-between mb-20">
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <input class="form-control" placeholder="🔍 Search items..." style="width:220px">
+              <select class="form-control" style="width:140px"><option>All Categories</option><option>Food</option><option>Medicine</option><option>Clothing</option><option>Shelter</option><option>Water</option></select>
+              <select class="form-control" style="width:160px"><option>All Locations</option><option>Dhaka Warehouse</option><option>Chittagong Hub</option><option>Sylhet Center</option></select>
+            </div>
+            <button class="btn btn-primary" onclick="showModal('addInventoryModal')">➕ Add Item</button>
+          </div>
+
+          <div class="stat-cards" style="grid-template-columns:repeat(4,1fr)">
+            <div class="stat-card blue"><div class="stat-icon blue">📦</div><div class="stat-info"><div class="val">6,480</div><div class="lbl">Total Stock</div></div></div>
+            <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-info"><div class="val">4</div><div class="lbl">Items Adequate</div></div></div>
+            <div class="stat-card amber"><div class="stat-icon amber">⚠️</div><div class="stat-info"><div class="val">2</div><div class="lbl">Items Low</div></div></div>
+            <div class="stat-card red"><div class="stat-icon red">🚨</div><div class="stat-info"><div class="val">1</div><div class="lbl">Critical Stock</div></div></div>
+          </div>
+
+          <div class="inventory-grid" id="inventoryGrid">
+            ${inventoryData.map((item) => renderInvCard(item)).join("")}
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">📋 Stock Details</div>
+              <div style="display:flex;gap:8px"><button class="btn btn-sm btn-outline" onclick="exportInventoryData()">Export CSV</button><button class="btn btn-sm btn-secondary" onclick="showModal('addInventoryModal')">+ Add Stock</button></div>
+            </div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Item</th><th>Category</th><th>Quantity</th><th>Unit</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
+                  <tbody>
+                    ${inventoryData
+                      .map(
+                        (item) => `<tr>
+                      <td><span style="margin-right:8px">${item.icon}</span><strong>${item.name}</strong></td>
+                      <td>${item.cat}</td>
+                      <td>${item.qty.toLocaleString()}</td>
+                      <td>${item.unit}</td>
+                      <td>${item.loc}</td>
+                      <td><span class="badge-pill ${item.status === "good" ? "pill-green" : item.status === "low" ? "pill-amber" : "pill-red"}">${item.status === "good" ? "Adequate" : item.status === "low" ? "Low" : "Critical"}</span></td>
+                      <td style="display:flex;gap:6px"><button class="btn btn-sm btn-outline" onclick="editInventoryItem('${item.id}')">Edit</button><button class="btn btn-sm btn-danger" onclick="deleteInvItem(${item.id})">Delete</button></td>
+                    </tr>`,
+                      )
+                      .join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderInvCard(item) {
+        const pct = Math.round((item.qty / item.maxQty) * 100);
+        const barClass =
+          item.status === "good"
+            ? "bar-green"
+            : item.status === "low"
+              ? "bar-amber"
+              : "bar-red";
+        return `<div class="inv-card">
+          <div class="inv-icon">${item.icon}</div>
+          <div class="inv-name">${item.name}</div>
+          <div class="inv-qty">${item.qty.toLocaleString()}</div>
+          <div class="inv-unit">${item.unit} · ${item.loc}</div>
+          <div class="inv-bar"><div class="inv-bar-fill ${barClass}" style="width:${pct}%"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px"><span class="text-sm text-muted">${pct}% stocked</span><span class="badge-pill ${item.status === "good" ? "pill-green" : item.status === "low" ? "pill-amber" : "pill-red"}">${item.status === "good" ? "OK" : item.status === "low" ? "Low" : "Critical"}</span></div>
+        </div>`;
+      }
+
+      function saveInventoryItem() {
+        const name = document.getElementById("inv-name").value || "New Item";
+        const qty = parseInt(document.getElementById("inv-qty").value) || 100;
+        const unit = document.getElementById("inv-unit").value;
+        const cat = document.getElementById("inv-cat").value;
+        const loc = document.getElementById("inv-loc").value;
+        const icons = {
+          Food: "🍚",
+          Medicine: "💊",
+          Clothing: "👕",
+          Shelter: "⛺",
+          Water: "💧",
+          Equipment: "🧴",
+        };
+        inventoryData.push({
+          id: Date.now(),
+          name,
+          qty,
+          maxQty: qty * 2,
+          unit,
+          cat,
+          icon: icons[cat] || "📦",
+          loc,
+          status: "good",
+        });
+        closeModal("addInventoryModal");
+        renderInventory();
+      }
+      function editInventoryItem(id) {
+        const item = inventoryData.find((i) => i.id === id);
+        if (item) {
+          alert(
+            `Edit functionality for ${item.name} would open an edit modal here.`,
+          );
+        }
+      }
+
+      function saveVolunteer() {
+        const name =
+          document.getElementById("vol-name").value || "New Volunteer";
+        const skills = document.getElementById("vol-skills").value;
+        const district = document.getElementById("vol-district").value;
+        const contact = document.getElementById("vol-contact").value;
+        const notes = document.getElementById("vol-notes").value;
+
+        volunteerTable.push({
+          name,
+          skills,
+          district,
+          status: "Active",
+          hours: 0,
+        });
+
+        closeModal("addVolunteerModal");
+        renderVolunteers();
+      }
+
+      function saveBeneficiary() {
+        const name =
+          document.getElementById("ben-name").value || "New Beneficiary";
+        const disaster = document.getElementById("ben-disaster").value;
+        const district = document.getElementById("ben-district").value;
+        const familySize =
+          parseInt(document.getElementById("ben-family-size").value) || 1;
+        const contact = document.getElementById("ben-contact").value;
+        const address = document.getElementById("ben-address").value;
+
+        beneficiaryTable.push({
+          name,
+          disaster,
+          familySize,
+          district,
+          requests: 0,
+          lastRelief: "Never",
+          status: "Pending",
+        });
+
+        closeModal("registerBeneficiaryModal");
+        renderBeneficiaries();
+      }
+
+      function saveDistribution() {
+        const area = document.getElementById("dist-area").value || "New Area";
+        const type = document.getElementById("dist-type").value;
+        const families =
+          parseInt(document.getElementById("dist-families").value) || 50;
+        const volunteer = document.getElementById("dist-volunteer").value;
+        const date = document.getElementById("dist-date").value || "TBD";
+        const notes = document.getElementById("dist-notes").value;
+
+        const id = "DT-" + String(Date.now()).slice(-4);
+
+        distributionTable.push({
+          id,
+          area,
+          type,
+          families,
+          volunteer,
+          date,
+          status: "Scheduled",
+        });
+
+        closeModal("scheduleDistributionModal");
+        renderDistribution();
+      }
+
+      function showDetailModal(title, contentHtml) {
+        document.getElementById("detailModalTitle").textContent = title;
+        document.getElementById("detailModalBody").innerHTML = contentHtml;
+        showModal("detailModal");
+      }
+
+      function viewVolunteer(name) {
+        const volunteer = volunteerTable.find((v) => v.name === name);
+        if (volunteer) {
+          showDetailModal(
+            "Volunteer Profile",
+            `<div class="detail-grid">
+              <div class="detail-row"><span class="detail-label">Name</span><span class="detail-value">${volunteer.name}</span></div>
+              <div class="detail-row"><span class="detail-label">Skills</span><span class="detail-value">${volunteer.skills}</span></div>
+              <div class="detail-row"><span class="detail-label">District</span><span class="detail-value">${volunteer.district}</span></div>
+              <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value">${volunteer.status}</span></div>
+              <div class="detail-row"><span class="detail-label">Hours Served</span><span class="detail-value">${volunteer.hours}h</span></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:20px">
+              <button class="btn btn-outline" onclick="closeModal('detailModal')">Close</button>
+            </div>`,
+          );
+        }
+      }
+
+      function assignVolunteer(name) {
+        alert(
+          `Assigning volunteer ${name} to a task...\n(This would open an assignment modal in a full implementation)`,
+        );
+      }
+
+      function viewDonation(id) {
+        const donation = donationTable.find((d) => d.id === id);
+        if (donation) {
+          showDetailModal(
+            "Donation Details",
+            `<div class="detail-grid">
+              <div class="detail-row"><span class="detail-label">ID</span><span class="detail-value">${donation.id}</span></div>
+              <div class="detail-row"><span class="detail-label">Donor</span><span class="detail-value">${donation.donor}</span></div>
+              <div class="detail-row"><span class="detail-label">Type</span><span class="detail-value">${donation.type}</span></div>
+              <div class="detail-row"><span class="detail-label">Amount</span><span class="detail-value">${donation.amount}</span></div>
+              <div class="detail-row"><span class="detail-label">Date</span><span class="detail-value">${donation.date}</span></div>
+              <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value">${donation.status}</span></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:20px">
+              <button class="btn btn-outline" onclick="closeModal('detailModal')">Close</button>
+            </div>`,
+          );
+        }
+      }
+
+      function downloadCsv(filename, columns, rows) {
+        const headerLine = columns.map((col) => `"${col.label}"`).join(",");
+        const csvRows = rows.map((row) =>
+          columns
+            .map((col) => `"${String(row[col.key] || "").replace(/"/g, '""')}"`)
+            .join(","),
+        );
+        const csv = [headerLine, ...csvRows].join("\r\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      function exportDonationData() {
+        downloadCsv(
+          "rmds-donations.csv",
+          [
+            { label: "ID", key: "id" },
+            { label: "Donor", key: "donor" },
+            { label: "Type", key: "type" },
+            { label: "Amount", key: "amount" },
+            { label: "Date", key: "date" },
+            { label: "Status", key: "status" },
+          ],
+          donationTable,
+        );
+      }
+
+      function exportVolunteerData() {
+        downloadCsv(
+          "rmds-volunteers.csv",
+          [
+            { label: "Name", key: "name" },
+            { label: "Skills", key: "skills" },
+            { label: "District", key: "district" },
+            { label: "Status", key: "status" },
+            { label: "Hours", key: "hours" },
+          ],
+          volunteerTable,
+        );
+      }
+
+      function exportBeneficiaryData() {
+        downloadCsv(
+          "rmds-beneficiaries.csv",
+          [
+            { label: "Name", key: "name" },
+            { label: "Disaster", key: "disaster" },
+            { label: "Family Size", key: "familySize" },
+            { label: "District", key: "district" },
+            { label: "Requests", key: "requests" },
+            { label: "Last Relief", key: "lastRelief" },
+            { label: "Status", key: "status" },
+          ],
+          beneficiaryTable,
+        );
+      }
+
+      function exportInventoryData() {
+        downloadCsv(
+          "rmds-inventory.csv",
+          [
+            { label: "Item", key: "name" },
+            { label: "Category", key: "cat" },
+            { label: "Quantity", key: "qty" },
+            { label: "Unit", key: "unit" },
+            { label: "Location", key: "loc" },
+            { label: "Status", key: "status" },
+          ],
+          inventoryData,
+        );
+      }
+
+      function exportReportData() {
+        downloadCsv(
+          "rmds-report.csv",
+          [
+            { label: "Metric", key: "metric" },
+            { label: "Value", key: "value" },
+          ],
+          [
+            { metric: "Total Donations Received", value: "৳ 4.2M" },
+            { metric: "Beneficiaries Assisted", value: "14,280" },
+            { metric: "Distribution Efficiency", value: "94.2%" },
+          ],
+        );
+      }
+
+      function downloadPdfReport() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: "pt", format: "a4" });
+        doc.setFontSize(18);
+        doc.text("RMDS Summary Report", 40, 50);
+        doc.setFontSize(11);
+        doc.text(`Date: ${new Date().toLocaleDateString()}`, 40, 70);
+        doc.setFontSize(12);
+        doc.text("Key Metrics", 40, 100);
+        doc.setFontSize(10);
+        const metrics = [
+          "Total Donations Received: ৳ 4.2M",
+          "Beneficiaries Assisted: 14,280",
+          "Distribution Efficiency: 94.2%",
+        ];
+        metrics.forEach((line, index) => doc.text(line, 40, 120 + index * 16));
+        doc.setFontSize(12);
+        doc.text("Recent Donations", 40, 170);
+        donationTable.slice(0, 5).forEach((donation, index) => {
+          const line = `${donation.id} | ${donation.type} | ${donation.amount} | ${donation.status}`;
+          doc.setFontSize(10);
+          doc.text(line, 40, 190 + index * 14);
+        });
+        doc.save("RMDS-report.pdf");
+      }
+
+      function viewRequest(id) {
+        const request = requestTable.find((r) => r.id === id);
+        if (request) {
+          showDetailModal(
+            "Relief Request Details",
+            `<div class="detail-grid">
+              <div class="detail-row"><span class="detail-label">Request ID</span><span class="detail-value">${request.id}</span></div>
+              <div class="detail-row"><span class="detail-label">Type</span><span class="detail-value">${request.type}</span></div>
+              <div class="detail-row"><span class="detail-label">Families Affected</span><span class="detail-value">${request.families}</span></div>
+              <div class="detail-row"><span class="detail-label">District</span><span class="detail-value">${request.district}</span></div>
+              <div class="detail-row"><span class="detail-label">Submitted Date</span><span class="detail-value">${request.date}</span></div>
+              <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value">${request.status}</span></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:20px">
+              <button class="btn btn-outline" onclick="closeModal('detailModal')">Close</button>
+            </div>`,
+          );
+        }
+      }
+
+      function reviewRequest(id) {
+        const request = requestTable.find((r) => r.id === id);
+        if (request) {
+          showDetailModal(
+            "Review Relief Request",
+            `<div class="detail-grid">
+              <div class="detail-row"><span class="detail-label">Request ID</span><span class="detail-value">${request.id}</span></div>
+              <div class="detail-row"><span class="detail-label">Type</span><span class="detail-value">${request.type}</span></div>
+              <div class="detail-row"><span class="detail-label">Families Affected</span><span class="detail-value">${request.families}</span></div>
+              <div class="detail-row"><span class="detail-label">District</span><span class="detail-value">${request.district}</span></div>
+              <div class="detail-row"><span class="detail-label">Submitted Date</span><span class="detail-value">${request.date}</span></div>
+              <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value">${request.status}</span></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:20px;gap:10px">
+              <button class="btn btn-secondary" onclick="approveRequest('${request.id}')">Approve</button>
+              <button class="btn btn-danger" onclick="rejectRequest('${request.id}')">Reject</button>
+              <button class="btn btn-outline" onclick="closeModal('detailModal')">Close</button>
+            </div>`,
+          );
+        }
+      }
+
+      function approveRequest(id) {
+        const request = requestTable.find((r) => r.id === id);
+        if (request) {
+          request.status = "Approved";
+          closeModal("detailModal");
+          renderDashboard();
+          alert(`Request ${id} approved!`);
+        }
+      }
+
+      function rejectRequest(id) {
+        const request = requestTable.find((r) => r.id === id);
+        if (request) {
+          request.status = "Rejected";
+          closeModal("detailModal");
+          renderDashboard();
+          alert(`Request ${id} rejected!`);
+        }
+      }
+
+      function renderDonations() {
+        document.getElementById("dashboard-content").innerHTML = `
+          <div class="flex-between mb-20">
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <input class="form-control" placeholder="🔍 Search donations..." style="width:220px">
+              <select class="form-control" style="width:140px"><option>All Types</option><option>Cash</option><option>Food</option><option>Clothing</option><option>Medicine</option></select>
+              <select class="form-control" style="width:130px"><option>All Status</option><option>Verified</option><option>Pending</option><option>Received</option></select>
+            </div>
+            <button class="btn btn-primary" onclick="navigateTo('donate')">+ Record Donation</button>
+          </div>
+          <div class="stat-cards">
+            <div class="stat-card blue"><div class="stat-icon blue">💰</div><div class="stat-info"><div class="val">৳4.2M</div><div class="lbl">Total Received</div></div></div>
+            <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-info"><div class="val">284</div><div class="lbl">Verified Donations</div></div></div>
+            <div class="stat-card amber"><div class="stat-icon amber">⏳</div><div class="stat-info"><div class="val">12</div><div class="lbl">Pending Verification</div></div></div>
+            <div class="stat-card red"><div class="stat-icon red">🏆</div><div class="stat-info"><div class="val">148</div><div class="lbl">Unique Donors</div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">💰 All Donations</div><button class="btn btn-sm btn-outline" onclick="exportDonationData()">Export</button></div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>ID</th><th>Donor</th><th>Type</th><th>Amount</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+                  <tbody>
+                    ${donationTable
+                      .map(
+                        (d) => `<tr>
+                      <td><strong>${d.id}</strong></td><td>${d.donor}</td><td>${d.type}</td><td><strong>${d.amount}</strong></td><td>${d.date}</td>
+                      <td><span class="badge-pill ${d.status === "Verified" ? "pill-green" : d.status === "Received" ? "pill-blue" : "pill-amber"}">${d.status}</span></td>
+                      <td style="display:flex;gap:6px"><button class="btn btn-sm btn-outline" onclick="viewDonation('${d.id}')">View</button>${d.status === "Pending" ? `<button class="btn btn-sm btn-secondary" onclick="verifyDonation('${d.id}')">Verify</button>` : ""}</td>
+                    </tr>`,
+                      )
+                      .join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderVolunteers() {
+        document.getElementById("dashboard-content").innerHTML = `
+          <div class="flex-between mb-20">
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <input class="form-control" placeholder="🔍 Search volunteers..." style="width:220px">
+              <select class="form-control" style="width:140px"><option>All Status</option><option>Active</option><option>Inactive</option><option>On Mission</option></select>
+              <select class="form-control" style="width:140px"><option>All Districts</option><option>Dhaka</option><option>Chittagong</option><option>Sylhet</option></select>
+            </div>
+            <button class="btn btn-primary" onclick="showModal('addVolunteerModal')">+ Add Volunteer</button>
+          </div>
+          <div class="stat-cards">
+            <div class="stat-card blue"><div class="stat-icon blue">👥</div><div class="stat-info"><div class="val">1,840</div><div class="lbl">Total Volunteers</div></div></div>
+            <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-info"><div class="val">1,420</div><div class="lbl">Active</div></div></div>
+            <div class="stat-card amber"><div class="stat-icon amber">🚀</div><div class="stat-info"><div class="val">284</div><div class="lbl">On Mission</div></div></div>
+            <div class="stat-card red"><div class="stat-icon red">⏸️</div><div class="stat-info"><div class="val">136</div><div class="lbl">Inactive</div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">🙋 Volunteer Directory</div><button class="btn btn-sm btn-outline" onclick="exportVolunteerData()">Export</button></div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Name</th><th>Skills</th><th>District</th><th>Hours</th><th>Status</th><th>Actions</th></tr></thead>
+                  <tbody>
+                    ${volunteerTable
+                      .map(
+                        (v) => `<tr>
+                      <td><div style="display:flex;align-items:center;gap:10px"><div style="width:34px;height:34px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.75rem;font-weight:700">${v.name
+                        .split(" ")
+                        .map((x) => x[0])
+                        .join("")
+                        .slice(0, 2)}</div><strong>${v.name}</strong></div></td>
+                      <td><span style="font-size:.8rem">${v.skills}</span></td><td>${v.district}</td>
+                      <td>${v.hours}h</td>
+                      <td><span class="badge-pill ${v.status === "Active" ? "pill-green" : v.status === "On Mission" ? "pill-blue" : "pill-gray"}">${v.status}</span></td>
+                      <td style="display:flex;gap:6px"><button class="btn btn-sm btn-outline" onclick="viewVolunteer('${v.name}')">Profile</button><button class="btn btn-sm btn-primary" onclick="assignVolunteer('${v.name}')">Assign</button></td>
+                    </tr>`,
+                      )
+                      .join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBeneficiaries() {
+        document.getElementById("dashboard-content").innerHTML = `
+          <div class="flex-between mb-20">
+            <div style="display:flex;gap:10px">
+              <input class="form-control" placeholder="🔍 Search beneficiaries..." style="width:220px">
+              <select class="form-control" style="width:140px"><option>All Districts</option><option>Sylhet</option><option>Chittagong</option><option>Rajshahi</option><option>Khulna</option></select>
+            </div>
+            <button class="btn btn-primary" onclick="showModal('registerBeneficiaryModal')">+ Register Beneficiary</button>
+          </div>
+          <div class="stat-cards">
+            <div class="stat-card blue"><div class="stat-icon blue">👥</div><div class="stat-info"><div class="val">14,280</div><div class="lbl">Registered</div></div></div>
+            <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-info"><div class="val">12,840</div><div class="lbl">Verified</div></div></div>
+            <div class="stat-card amber"><div class="stat-icon amber">⏳</div><div class="stat-info"><div class="val">1,440</div><div class="lbl">Pending Verification</div></div></div>
+            <div class="stat-card red"><div class="stat-icon red">🚨</div><div class="stat-info"><div class="val">580</div><div class="lbl">Urgent Need</div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">👥 Beneficiary Registry</div><button class="btn btn-sm btn-outline" onclick="exportBeneficiaryData()">Export</button></div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Name</th><th>Disaster Type</th><th>Family Size</th><th>District</th><th>Requests</th><th>Last Relief</th><th>Status</th></tr></thead>
+                  <tbody>
+                    ${beneficiaryTable
+                      .map(
+                        (b) => `<tr>
+                      <td><strong>${b.name}</strong></td><td>${b.disaster}</td><td>${b.familySize}</td><td>${b.district}</td><td>${b.requests}</td><td>${b.lastRelief}</td>
+                      <td><span class="badge-pill ${b.status === "Verified" ? "pill-green" : "pill-amber"}">${b.status}</span></td>
+                    </tr>`,
+                      )
+                      .join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderDistribution() {
+        document.getElementById("dashboard-content").innerHTML = `
+          <div class="stat-cards">
+            <div class="stat-card blue"><div class="stat-icon blue">🚚</div><div class="stat-info"><div class="val">284</div><div class="lbl">Total Distributions</div></div></div>
+            <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-info"><div class="val">248</div><div class="lbl">Completed</div></div></div>
+            <div class="stat-card amber"><div class="stat-icon amber">🔄</div><div class="stat-info"><div class="val">28</div><div class="lbl">In Progress</div></div></div>
+            <div class="stat-card red"><div class="stat-icon red">📅</div><div class="stat-info"><div class="val">8</div><div class="lbl">Scheduled</div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">🚚 Distribution Log</div><button class="btn btn-sm btn-primary" onclick="showModal('scheduleDistributionModal')">+ Schedule Distribution</button></div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>ID</th><th>Area</th><th>Type</th><th>Families</th><th>Volunteer Lead</th><th>Date</th><th>Status</th></tr></thead>
+                  <tbody>
+                    ${distributionTable
+                      .map(
+                        (
+                          d,
+                        ) => `<tr><td><strong>${d.id}</strong></td><td>${d.area}</td><td>${d.type}</td><td>${d.families}</td><td>${d.volunteer}</td><td>${d.date}</td>
+                      <td><span class="badge-pill ${d.status === "Completed" ? "pill-green" : d.status === "In Progress" ? "pill-blue" : "pill-amber"}">${d.status}</span></td></tr>`,
+                      )
+                      .join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSettings() {
+        document.getElementById("dashboard-content").innerHTML = `
+          <div class="grid-2">
+            <div class="form-section">
+              <div class="form-section-title">👤 Profile Settings</div>
+              <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" value="Admin User"></div>
+              <div class="form-group"><label class="form-label">Email</label><input class="form-control" value="admin@rmds.gov.bd"></div>
+              <div class="form-group"><label class="form-label">Phone</label><input class="form-control" value="+880 1700 000000"></div>
+              <div class="form-group"><label class="form-label">Organization</label><input class="form-control" value="Ministry of Disaster Management"></div>
+              <button class="btn btn-primary">Save Changes</button>
+            </div>
+            <div class="form-section">
+              <div class="form-section-title">🔐 Security Settings</div>
+              <div class="form-group"><label class="form-label">Current Password</label><input class="form-control" type="password" placeholder="••••••••"></div>
+              <div class="form-group"><label class="form-label">New Password</label><input class="form-control" type="password" placeholder="••••••••"></div>
+              <div class="form-group"><label class="form-label">Confirm Password</label><input class="form-control" type="password" placeholder="••••••••"></div>
+              <button class="btn btn-outline">Change Password</button>
+            </div>
+            <div class="form-section">
+              <div class="form-section-title">🔔 Notifications</div>
+              ${[
+                ["Email alerts for new donations", "on"],
+                ["SMS for critical stock alerts", "on"],
+                ["Weekly summary report", "on"],
+                ["Volunteer deployment alerts", "off"],
+              ]
+                .map(
+                  ([l, v]) => `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+                  <span style="font-size:.875rem">${l}</span>
+                  <div style="width:44px;height:24px;border-radius:12px;background:${v === "on" ? "var(--secondary)" : "#CBD5E1"};cursor:pointer;position:relative;transition:background .2s" onclick="this.style.background=this.style.background.includes('secondary')?'#CBD5E1':'var(--secondary)'">
+                    <div style="position:absolute;top:3px;${v === "on" ? "right:3px" : "left:3px"};width:18px;height:18px;border-radius:50%;background:#fff;transition:all .2s"></div>
+                  </div>
+                </div>`,
+                )
+                .join("")}
+            </div>
+            <div class="form-section">
+              <div class="form-section-title">⚙️ System Settings</div>
+              <div class="form-group"><label class="form-label">Default Language</label><select class="form-control"><option>English</option><option>বাংলা</option></select></div>
+              <div class="form-group"><label class="form-label">Timezone</label><select class="form-control"><option>Asia/Dhaka (UTC+6)</option></select></div>
+              <div class="form-group"><label class="form-label">Low Stock Threshold (%)</label><input class="form-control" type="number" value="20"></div>
+              <button class="btn btn-primary">Save Settings</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderDonateForm() {
+        document.getElementById("dashboard-content").innerHTML = `
+          <div class="alert alert-info">💡 All donations are verified and acknowledged within 24 hours. You will receive a confirmation receipt.</div>
+          <div class="form-section">
+            <div class="form-section-title">👤 Donor Information</div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" value="Karim Ahmed" placeholder="Your full name"></div>
+              <div class="form-group"><label class="form-label">Email</label><input class="form-control" value="karim@example.com" placeholder="your@email.com"></div>
+              <div class="form-group"><label class="form-label">Phone</label><input class="form-control" placeholder="+880 1XXX XXXXXX"></div>
+              <div class="form-group"><label class="form-label">Organization (Optional)</label><input class="form-control" placeholder="Company / NGO"></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title">🎁 Donation Details</div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Donation Type</label>
+                <select class="form-control" id="donationType" onchange="toggleDonationType(this.value)">
+                  <option value="cash">Cash / Bank Transfer</option>
+                  <option value="food">Food Items</option>
+                  <option value="clothing">Clothing</option>
+                  <option value="medicine">Medicine</option>
+                  <option value="other">Other Items</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Target Disaster / Campaign</label>
+                <select class="form-control"><option>Flood Relief 2026 – Sylhet</option><option>General Fund</option><option>Winter Relief</option><option>Emergency Medical</option></select>
+              </div>
+            </div>
+            <div id="cash-fields">
+              <div class="form-grid">
+                <div class="form-group"><label class="form-label">Amount (BDT)</label><input class="form-control" type="number" placeholder="10000"></div>
+                <div class="form-group"><label class="form-label">Payment Method</label>
+                  <select class="form-control"><option>bKash</option><option>Nagad</option><option>Bank Transfer</option><option>DBBL Rocket</option><option>Cash</option></select>
+                </div>
+              </div>
+              <div class="form-group"><label class="form-label">Transaction / Reference ID</label><input class="form-control" placeholder="TXN-XXXXXXXX"></div>
+            </div>
+            <div id="inkind-fields" style="display:none">
+              <div class="form-grid">
+                <div class="form-group"><label class="form-label">Item Name</label><input class="form-control" placeholder="e.g. Rice, Blanket, Medicine"></div>
+                <div class="form-group"><label class="form-label">Quantity</label><input class="form-control" type="number" placeholder="100"></div>
+                <div class="form-group"><label class="form-label">Unit</label><select class="form-control"><option>kg</option><option>pieces</option><option>bags</option><option>boxes</option><option>liters</option></select></div>
+                <div class="form-group"><label class="form-label">Estimated Value (BDT)</label><input class="form-control" type="number" placeholder="5000"></div>
+              </div>
+              <div class="form-group"><label class="form-label">Delivery Method</label>
+                <select class="form-control"><option>I will deliver to nearest center</option><option>Request pickup</option></select>
+              </div>
+            </div>
+            <div class="form-group"><label class="form-label">Additional Notes</label><textarea class="form-control" placeholder="Any special instructions or notes..."></textarea></div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+              <input type="checkbox" id="anon" style="width:16px;height:16px">
+              <label for="anon" style="font-size:.875rem;color:var(--text-secondary);cursor:pointer">Make this donation anonymous</label>
+            </div>
+            <div style="display:flex;gap:12px">
+              <button class="btn btn-outline" style="flex:1">Save as Draft</button>
+              <button class="btn btn-secondary" style="flex:2" onclick="submitDonation()">🎁 Submit Donation</button>
+            </div>
+          </div>
+        `;
+      }
+      function toggleDonationType(val) {
+        document.getElementById("cash-fields").style.display =
+          val === "cash" ? "block" : "none";
+        document.getElementById("inkind-fields").style.display =
+          val !== "cash" ? "block" : "none";
+      }
+      function submitDonation() {
+        const id = "D-" + (2042 + Math.floor(Math.random() * 10));
+        alert(
+          `✅ Donation ${id} submitted successfully!\n\nThank you for your generosity. You will receive a confirmation email within 24 hours.`,
+        );
+      }
+
+      function renderMyDonations() {
+        document.getElementById("dashboard-content").innerHTML = `
+          <div class="card">
+            <div class="card-header"><div class="card-title">📋 My Donation History</div><button class="btn btn-sm btn-primary" onclick="navigateTo('donate')">+ New Donation</button></div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>ID</th><th>Type</th><th>Amount/Items</th><th>Campaign</th><th>Date</th><th>Status</th><th>Receipt</th></tr></thead>
+                  <tbody>
+                    ${donationTable
+                      .map(
+                        (d) => `<tr>
+                      <td><strong>${d.id}</strong></td><td>${d.type}</td><td><strong>${d.amount}</strong></td>
+                      <td>Flood Relief 2026</td><td>${d.date}</td>
+                      <td><span class="badge-pill ${d.status === "Verified" ? "pill-green" : d.status === "Received" ? "pill-blue" : "pill-amber"}">${d.status}</span></td>
+                      <td>${d.status === "Verified" ? '<button class="btn btn-sm btn-outline" onclick="exportDonationData()">📄 Download</button>' : "—"}</td>
+                    </tr>`,
+                      )
+                      .join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAssignments() {
+        document.getElementById("dashboard-content").innerHTML = `
+          <div class="stat-cards">
+            <div class="stat-card blue"><div class="stat-icon blue">📋</div><div class="stat-info"><div class="val">3</div><div class="lbl">Active Assignments</div></div></div>
+            <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-info"><div class="val">7</div><div class="lbl">Completed</div></div></div>
+            <div class="stat-card amber"><div class="stat-icon amber">⏱️</div><div class="stat-info"><div class="val">42h</div><div class="lbl">Total Hours</div></div></div>
+            <div class="stat-card red"><div class="stat-icon red">⭐</div><div class="stat-info"><div class="val">4.9</div><div class="lbl">Rating</div></div></div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title">📋 My Current Assignments</div>
+            ${[
+              {
+                id: "A-0284",
+                task: "Food Distribution",
+                loc: "Sunamganj, Sylhet",
+                date: "Apr 29–30",
+                role: "Team Lead",
+                status: "Active",
+              },
+              {
+                id: "A-0285",
+                task: "Medical Camp Support",
+                loc: "Cox's Bazar",
+                date: "May 3–5",
+                role: "Medical Aid",
+                status: "Upcoming",
+              },
+              {
+                id: "A-0286",
+                task: "Warehouse Sorting",
+                loc: "Dhaka Central",
+                date: "May 7",
+                role: "Logistics",
+                status: "Scheduled",
+              },
+            ]
+              .map(
+                (a) => `
+              <div style="padding:16px;background:#F8FAFD;border-radius:var(--radius-sm);margin-bottom:14px;border:1px solid var(--border)">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
+                  <div>
+                    <div style="font-weight:700;font-size:.95rem">${a.task} <span style="font-size:.8rem;color:var(--text-muted);font-weight:400">${a.id}</span></div>
+                    <div style="font-size:.82rem;color:var(--text-secondary);margin-top:4px">📍 ${a.loc} · 📅 ${a.date}</div>
+                    <div style="font-size:.82rem;color:var(--text-secondary);margin-top:2px">Role: ${a.role}</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+                    <span class="badge-pill ${a.status === "Active" ? "pill-green" : a.status === "Upcoming" ? "pill-amber" : "pill-blue"}">${a.status}</span>
+                    ${a.status === "Active" ? '<button class="btn btn-sm btn-secondary">Mark Complete</button>' : `<button class="btn btn-sm btn-outline" onclick="viewAssignment('${a.id}')">View Details</button>`}
+                  </div>
+                </div>
+              </div>
+            `,
+              )
+              .join("")}
+          </div>
+        `;
+      }
+
+      function renderReliefRequest() {
+        document.getElementById("dashboard-content").innerHTML = `
+          <div class="alert alert-warning">⚠️ Please provide accurate information. All requests are reviewed by our team before approval.</div>
+          <div class="form-section">
+            <div class="form-section-title">📝 Affected Area Information</div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Division</label><select class="form-control"><option>Sylhet</option><option>Dhaka</option><option>Chittagong</option><option>Rajshahi</option><option>Khulna</option><option>Barishal</option></select></div>
+              <div class="form-group"><label class="form-label">District</label><input class="form-control" placeholder="e.g. Sunamganj"></div>
+              <div class="form-group"><label class="form-label">Upazila / Thana</label><input class="form-control" placeholder="e.g. Sunamganj Sadar"></div>
+              <div class="form-group"><label class="form-label">Village / Union</label><input class="form-control" placeholder="e.g. Ambarpur Union"></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Disaster Type</label>
+                <select class="form-control"><option>Flood</option><option>Cyclone</option><option>Fire</option><option>Drought</option><option>Landslide</option><option>Other</option></select>
+              </div>
+              <div class="form-group"><label class="form-label">Disaster Date</label><input class="form-control" type="date"></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title">👥 Affected People Details</div>
+            <div class="form-grid-3">
+              <div class="form-group"><label class="form-label">No. of Families Affected</label><input class="form-control" type="number" placeholder="150"></div>
+              <div class="form-group"><label class="form-label">Total People Affected</label><input class="form-control" type="number" placeholder="600"></div>
+              <div class="form-group"><label class="form-label">Priority Level</label><select class="form-control"><option>Critical (Immediate)</option><option>High</option><option>Medium</option><option>Low</option></select></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Vulnerable People (Elderly, Children, Disabled)</label><input class="form-control" type="number" placeholder="80"></div>
+              <div class="form-group"><label class="form-label">Current Shelter Status</label><select class="form-control"><option>No shelter (Critical)</option><option>Temporary camps</option><option>Staying with relatives</option><option>Partially damaged homes</option></select></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title">📦 Relief Requirements</div>
+            <div style="margin-bottom:16px">
+              ${[
+                { l: "Food", i: "🍚" },
+                { l: "Drinking Water", i: "💧" },
+                { l: "Medicine", i: "💊" },
+                { l: "Clothing", i: "👕" },
+                { l: "Shelter/Tent", i: "⛺" },
+                { l: "Sanitation", i: "🧴" },
+              ]
+                .map(
+                  (x) => `
+                <label style="display:inline-flex;align-items:center;gap:6px;margin:6px 12px 6px 0;font-size:.875rem;cursor:pointer">
+                  <input type="checkbox" style="width:14px;height:14px"> ${x.i} ${x.l}
+                </label>`,
+                )
+                .join("")}
+            </div>
+            <div class="form-group"><label class="form-label">Detailed Description of Needs</label><textarea class="form-control" style="min-height:110px" placeholder="Describe the specific needs of the affected population, current conditions, access routes, etc."></textarea></div>
+            <div class="form-group"><label class="form-label">Contact Person Name</label><input class="form-control" placeholder="Local coordinator name"></div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Contact Phone</label><input class="form-control" placeholder="+880 1XXX XXXXXX"></div>
+              <div class="form-group"><label class="form-label">Best Time to Contact</label><select class="form-control"><option>Morning (8AM–12PM)</option><option>Afternoon (12PM–5PM)</option><option>Evening (5PM–9PM)</option><option>Any time</option></select></div>
+            </div>
+            <div style="display:flex;gap:12px;margin-top:8px">
+              <button class="btn btn-outline" style="flex:1">Save Draft</button>
+              <button class="btn btn-primary" style="flex:2" onclick="submitRequest()">📝 Submit Relief Request</button>
+            </div>
+          </div>
+        `;
+      }
+      function submitRequest() {
+        const id = "R-" + (1049 + Math.floor(Math.random() * 10));
+        alert(
+          `✅ Relief Request ${id} submitted!\n\nYour request is under review. You will be notified within 24 hours.`,
+        );
+      }
+
+      function renderMyRequests() {
+        document.getElementById("dashboard-content").innerHTML = `
+          <div class="card mb-20">
+            <div class="card-header"><div class="card-title">📋 My Relief Requests</div><button class="btn btn-sm btn-primary" onclick="navigateTo('relief-request')">+ New Request</button></div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>ID</th><th>Type</th><th>Families</th><th>Submitted</th><th>Status</th><th>Details</th></tr></thead>
+                  <tbody>
+                    ${requestTable
+                      .map(
+                        (r) => `<tr>
+                      <td><strong>${r.id}</strong></td><td>${r.type}</td><td>${r.families}</td><td>${r.date}</td>
+                      <td><span class="badge-pill ${r.status === "Approved" ? "pill-green" : r.status === "Pending" ? "pill-amber" : r.status === "Fulfilled" ? "pill-blue" : "pill-gray"}">${r.status}</span></td>
+                      <td><button class="btn btn-sm btn-outline" onclick="viewRequest('${r.id}')">View</button></td>
+                    </tr>`,
+                      )
+                      .join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderReports() {
+        document.getElementById("dashboard-content").innerHTML = `
+          <div class="flex-between mb-20">
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <select class="form-control" style="width:150px"><option>April 2026</option><option>March 2026</option><option>Q1 2026</option><option>2025 Annual</option></select>
+              <select class="form-control" style="width:150px"><option>All Districts</option><option>Sylhet</option><option>Chittagong</option><option>Dhaka</option></select>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-outline" onclick="downloadPdfReport()">📄 PDF Report</button>
+              <button class="btn btn-primary" onclick="exportReportData()">📊 Export Data</button>
+            </div>
+          </div>
+
+          <div class="report-kpi">
+            <div class="kpi-card"><div class="kpi-val">৳ 4.2M</div><div class="kpi-lbl">Total Donations Received</div></div>
+            <div class="kpi-card"><div class="kpi-val">14,280</div><div class="kpi-lbl">Beneficiaries Assisted</div></div>
+            <div class="kpi-card"><div class="kpi-val">94.2%</div><div class="kpi-lbl">Distribution Efficiency</div></div>
+          </div>
+
+          <div class="charts-grid mb-28">
+            <div class="card">
+              <div class="card-header"><div class="card-title">📈 Monthly Donation Trends</div></div>
+              <div class="card-body"><div class="chart-wrap"><canvas id="reportLineChart"></canvas></div></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">🗺️ Distribution by District</div></div>
+              <div class="card-body"><div class="chart-wrap"><canvas id="districtChart"></canvas></div></div>
+            </div>
+          </div>
+
+          <div class="charts-grid-3 mb-28">
+            <div class="card">
+              <div class="card-header"><div class="card-title">📦 Stock Utilization</div></div>
+              <div class="card-body"><div class="chart-wrap" style="height:200px"><canvas id="utilChart"></canvas></div></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">🙋 Volunteer Activity</div></div>
+              <div class="card-body"><div class="chart-wrap" style="height:200px"><canvas id="volActChart"></canvas></div></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">📊 Relief by Type</div></div>
+              <div class="card-body"><div class="chart-wrap" style="height:200px"><canvas id="reliefTypeChart"></canvas></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">📋 Performance Summary</div></div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Metric</th><th>This Month</th><th>Last Month</th><th>Change</th><th>Target</th><th>Progress</th></tr></thead>
+                  <tbody>
+                    ${[
+                      {
+                        m: "Donations Collected",
+                        cur: "৳8.4L",
+                        last: "৳7.1L",
+                        ch: "+18%",
+                        t: "৳10L",
+                        p: 84,
+                      },
+                      {
+                        m: "Beneficiaries Served",
+                        cur: "2,840",
+                        last: "2,460",
+                        ch: "+15%",
+                        t: "3,000",
+                        p: 95,
+                      },
+                      {
+                        m: "Volunteer Hours",
+                        cur: "3,840h",
+                        last: "3,200h",
+                        ch: "+20%",
+                        t: "4,000h",
+                        p: 96,
+                      },
+                      {
+                        m: "Distribution Rate",
+                        cur: "94.2%",
+                        last: "91.8%",
+                        ch: "+2.4%",
+                        t: "95%",
+                        p: 99,
+                      },
+                      {
+                        m: "New Donors",
+                        cur: "42",
+                        last: "38",
+                        ch: "+10%",
+                        t: "50",
+                        p: 84,
+                      },
+                    ]
+                      .map(
+                        (r) => `<tr>
+                      <td><strong>${r.m}</strong></td><td>${r.cur}</td><td>${r.last}</td>
+                      <td style="color:var(--secondary);font-weight:600">${r.ch}</td><td>${r.t}</td>
+                      <td style="min-width:140px"><div class="progress-bar"><div class="progress-fill" style="width:${r.p}%;background:${r.p > 90 ? "var(--secondary)" : r.p > 70 ? "var(--accent)" : "var(--danger)"}"></div></div><div style="font-size:.72rem;color:var(--text-muted);margin-top:2px">${r.p}%</div></td>
+                    </tr>`,
+                      )
+                      .join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // =============================================
+      // CHARTS
+      // =============================================
+      let chartInstances = {};
+      function destroyChart(id) {
+        if (chartInstances[id]) {
+          chartInstances[id].destroy();
+          delete chartInstances[id];
+        }
+      }
+
+      function initCharts() {
+        const p = currentPage;
+
+        if (p === "dashboard" && currentRole === "admin") {
+          initDonationChart();
+          initStockChart();
+        }
+        if (p === "dashboard" && currentRole === "donor") {
+          initDonorPie();
+        }
+        if (p === "dashboard" && currentRole === "volunteer") {
+          initVolunteerChart();
+        }
+        if (p === "reports") {
+          initReportCharts();
+        }
+      }
+
+      function mkChart(id, type, labels, datasets, opts = {}) {
+        destroyChart(id);
+        const el = document.getElementById(id);
+        if (!el) return;
+        chartInstances[id] = new Chart(el, {
+          type,
+          data: { labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { font: { family: "DM Sans", size: 12 }, boxWidth: 14 },
+              },
+            },
+            scales:
+              type === "bar" || type === "line"
+                ? {
+                    x: {
+                      grid: { color: "#F0F4F9" },
+                      ticks: { font: { family: "DM Sans", size: 11 } },
+                    },
+                    y: {
+                      grid: { color: "#F0F4F9" },
+                      ticks: { font: { family: "DM Sans", size: 11 } },
+                    },
+                  }
+                : {},
+            ...opts,
+          },
+        });
+      }
+
+      function initDonationChart() {
+        mkChart(
+          "donationChart",
+          "bar",
+          [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec",
+          ],
+          [
+            {
+              label: "Donations (৳ Lakh)",
+              data: [3.2, 4.1, 5.8, 8.4, 0, 0, 0, 0, 0, 0, 0, 0],
+              backgroundColor: "rgba(26,95,168,0.18)",
+              borderColor: "#1A5FA8",
+              borderWidth: 2,
+              borderRadius: 6,
+            },
+            {
+              label: "Distributions (৳ Lakh)",
+              data: [2.8, 3.6, 5.1, 7.2, 0, 0, 0, 0, 0, 0, 0, 0],
+              backgroundColor: "rgba(40,160,102,0.18)",
+              borderColor: "#28A066",
+              borderWidth: 2,
+              borderRadius: 6,
+            },
+          ],
+        );
+      }
+      function initStockChart() {
+        mkChart(
+          "stockChart",
+          "doughnut",
+          ["Food", "Water", "Medicine", "Clothing", "Shelter", "Equipment"],
+          [
+            {
+              data: [2400, 580, 85, 1200, 340, 160],
+              backgroundColor: [
+                "#1A5FA8",
+                "#28A066",
+                "#E84040",
+                "#F0A500",
+                "#7C3AED",
+                "#06B6D4",
+              ],
+              borderWidth: 0,
+            },
+          ],
+          { plugins: { legend: { position: "bottom" } } },
+        );
+      }
+      function initDonorPie() {
+        mkChart(
+          "donorPieChart",
+          "doughnut",
+          ["Cash", "Food", "Medicine", "Clothing"],
+          [
+            {
+              data: [180000, 60000, 30000, 15000],
+              backgroundColor: ["#1A5FA8", "#28A066", "#E84040", "#F0A500"],
+              borderWidth: 0,
+            },
+          ],
+          { plugins: { legend: { position: "bottom" } } },
+        );
+      }
+      function initVolunteerChart() {
+        mkChart(
+          "volunteerChart",
+          "bar",
+          ["Week 1", "Week 2", "Week 3", "Week 4"],
+          [
+            {
+              label: "Hours Served",
+              data: [8, 12, 10, 12],
+              backgroundColor: "rgba(40,160,102,0.2)",
+              borderColor: "#28A066",
+              borderWidth: 2,
+              borderRadius: 6,
+            },
+          ],
+        );
+      }
+      function initReportCharts() {
+        mkChart(
+          "reportLineChart",
+          "line",
+          ["Jan", "Feb", "Mar", "Apr"],
+          [
+            {
+              label: "Donations (৳ L)",
+              data: [3.2, 4.1, 5.8, 8.4],
+              borderColor: "#1A5FA8",
+              fill: true,
+              backgroundColor: "rgba(26,95,168,0.08)",
+              tension: 0.4,
+              pointRadius: 5,
+            },
+            {
+              label: "Distribution (৳ L)",
+              data: [2.8, 3.6, 5.1, 7.2],
+              borderColor: "#28A066",
+              fill: true,
+              backgroundColor: "rgba(40,160,102,0.06)",
+              tension: 0.4,
+              pointRadius: 5,
+            },
+          ],
+        );
+        mkChart(
+          "districtChart",
+          "bar",
+          ["Sylhet", "Chittagong", "Dhaka", "Rajshahi", "Khulna", "Barishal"],
+          [
+            {
+              label: "Families Served",
+              data: [4200, 3800, 2100, 1800, 1400, 980],
+              backgroundColor: [
+                "#1A5FA8",
+                "#28A066",
+                "#F0A500",
+                "#E84040",
+                "#7C3AED",
+                "#06B6D4",
+              ],
+              borderRadius: 6,
+            },
+          ],
+          { plugins: { legend: { display: false } } },
+        );
+        mkChart(
+          "utilChart",
+          "doughnut",
+          ["Used", "Remaining"],
+          [
+            {
+              data: [68, 32],
+              backgroundColor: ["#1A5FA8", "#E8EEF4"],
+              borderWidth: 0,
+            },
+          ],
+          { plugins: { legend: { position: "bottom" } } },
+        );
+        mkChart(
+          "volActChart",
+          "bar",
+          ["W1", "W2", "W3", "W4"],
+          [
+            {
+              label: "Hours",
+              data: [840, 920, 980, 1100],
+              backgroundColor: "rgba(40,160,102,0.2)",
+              borderColor: "#28A066",
+              borderWidth: 2,
+              borderRadius: 4,
+            },
+          ],
+        );
+        mkChart(
+          "reliefTypeChart",
+          "pie",
+          ["Food", "Water", "Medicine", "Shelter", "Other"],
+          [
+            {
+              data: [42, 18, 22, 12, 6],
+              backgroundColor: [
+                "#1A5FA8",
+                "#28A066",
+                "#E84040",
+                "#F0A500",
+                "#7C3AED",
+              ],
+              borderWidth: 0,
+            },
+          ],
+          { plugins: { legend: { position: "bottom" } } },
+        );
+      }
+
+      // Init on load
+      window.addEventListener("load", () => {
+        // show login by default – already set in HTML
+      });
+    </script>
+  </body>
+</html>
